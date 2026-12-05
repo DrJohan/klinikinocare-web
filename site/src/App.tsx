@@ -25,8 +25,9 @@ import WhatsAppIcon from './components/WhatsAppIcon';
 import ClinicHours from './components/ClinicHours';
 import { ClinicArrivalPhotos, ClinicInteriorPhotos } from './components/ClinicPhotos';
 import ClinicReasonIcon from './components/ClinicReasonIcon';
+import { waHref, type Locale } from './clinicContact';
+import { bookingPageHref, bookingUrl } from './booking/config';
 
-type Locale = 'en' | 'ms';
 type ServiceId = 'wound' | 'knee' | 'hair';
 type Consent = 'granted' | 'denied' | null;
 
@@ -41,7 +42,6 @@ const presentations = presentationRegistry.presentations
   .filter((item) => item.enabled !== false)
   .map((item) => ({ ...item, href: `/${item.path.replace(/^\/+|\/+$/g, '')}/` }));
 
-const WA_NUMBER = '60178974751';
 const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID?.trim();
 const CONSENT_KEY = 'inocare-analytics-consent';
 
@@ -50,7 +50,7 @@ const content = {
     switchLabel: 'BM', switchAria: 'Lihat dalam Bahasa Melayu',
     a11y: { skip: 'Skip to main content', navigation: 'Primary navigation', home: 'Klinik Inocare home' },
     nav: { home: 'Home', biowound: 'BioWound', cellmax: 'Cellmax', treatments: 'Care pathways', why: 'Why Inocare', journey: 'What to expect', faq: 'FAQs', visit: 'Visit us', training: 'Training', open: 'Open menu', close: 'Close menu' },
-    common: { whatsapp: 'WhatsApp Us', explore: 'Explore Treatments', qualifier: 'Suitability depends on clinical assessment.', location: 'Kuala Lumpur · Opposite HKL', promise: 'Trusted Care. Inspired Innovation.' },
+    common: { booking: 'Book an appointment', whatsapp: 'WhatsApp Us', explore: 'Explore Treatments', qualifier: 'Suitability depends on clinical assessment.', location: 'Kuala Lumpur · Opposite HKL', promise: 'Trusted Care. Inspired Innovation.' },
     hero: { eyebrow: 'Cellmax Therapy at Klinik Inocare', title: 'Wound, Knee & Hair Care', body: 'Focused care guided by clinical assessment, clear explanations and an individual plan.', note: 'For people seeking informed next steps for wound, knee or hair concerns.' },
     cellmax: {
       eyebrow: 'Assessment first', title: 'Understanding Cellmax Therapy',
@@ -112,7 +112,7 @@ const content = {
     switchLabel: 'EN', switchAria: 'View in English',
     a11y: { skip: 'Langkau ke kandungan utama', navigation: 'Navigasi utama', home: 'Laman utama Klinik Inocare' },
     nav: { home: 'Utama', biowound: 'BioWound', cellmax: 'Cellmax', treatments: 'Laluan penjagaan', why: 'Mengapa Inocare', journey: 'Apa yang dijangka', faq: 'Soalan lazim', visit: 'Kunjungi kami', training: 'Latihan', open: 'Buka menu', close: 'Tutup menu' },
-    common: { whatsapp: 'WhatsApp Kami', explore: 'Lihat Rawatan', qualifier: 'Kesesuaian bergantung pada penilaian klinikal.', location: 'Kuala Lumpur · Bertentangan HKL', promise: 'Trusted Care. Inspired Innovation.' },
+    common: { booking: 'Tempah janji temu', whatsapp: 'WhatsApp Kami', explore: 'Lihat Rawatan', qualifier: 'Kesesuaian bergantung pada penilaian klinikal.', location: 'Kuala Lumpur · Bertentangan HKL', promise: 'Trusted Care. Inspired Innovation.' },
     hero: { eyebrow: 'Cellmax Therapy di Klinik Inocare', title: 'Penjagaan Luka, Lutut & Rambut', body: 'Penjagaan berfokus yang berpandukan penilaian klinikal, penerangan jelas dan pelan individu.', note: 'Untuk individu yang inginkan langkah seterusnya bagi masalah luka, lutut atau rambut.' },
     cellmax: {
       eyebrow: 'Penilaian terlebih dahulu', title: 'Memahami Cellmax Therapy',
@@ -174,12 +174,6 @@ const content = {
 
 const locale = (): Locale => typeof window !== 'undefined' && /^\/ms(?:\/|$)/.test(location.pathname) ? 'ms' : 'en';
 const langHref = (target: Locale) => `/${target}/${typeof window === 'undefined' ? '' : location.hash}`;
-const waHref = (language: Locale, topic?: string) => {
-  const text = language === 'ms'
-    ? `Salam Klinik Inocare. Saya ingin bertanya${topic ? ` tentang ${topic}` : ''} dan mengatur penilaian klinikal.`
-    : `Hello Klinik Inocare. I would like to ask${topic ? ` about ${topic}` : ''} and arrange a clinical assessment.`;
-  return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
-};
 
 function ensureGtag() {
   window.dataLayer ??= [];
@@ -207,6 +201,16 @@ function track(name: string, params: Record<string, string | number> = {}) {
 function switchLanguage(event: MouseEvent<HTMLAnchorElement>, target: Locale) {
   event.currentTarget.href = langHref(target);
   track('language_switch', { language: target });
+}
+
+function BookingLink({ language }: { language: Locale }) {
+  if (!bookingUrl) return null;
+
+  return (
+    <a href={bookingPageHref(language)} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#DCEAF7] px-6 text-sm font-bold text-[#234173] hover:bg-white">
+      {content[language].common.booking}<Arrow />
+    </a>
+  );
 }
 
 function Arrow() {
@@ -287,7 +291,7 @@ export default function App() {
     <main id="main">
       <section id="home" className="min-h-screen min-h-[100dvh] px-3 pb-3 pt-24 md:px-5 md:pb-5"><div className="relative mx-auto min-h-[calc(100vh-7rem)] max-w-[1600px] overflow-hidden rounded-2xl bg-[#DCEAF7]">
         <Picture alt="" avif={`${hero640Avif} 640w, ${hero1024Avif} 1024w, ${hero1536Avif} 1536w`} webp={`${hero640Webp} 640w, ${hero1024Webp} 1024w, ${hero1536Webp} 1536w`} fallback={hero1024Webp} eager className="absolute inset-0 h-full w-full object-cover object-[68%_center] md:object-center"/><div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/75 to-transparent md:via-white/40"/>
-        <div className="relative z-10 flex min-h-[calc(100vh-7rem)] max-w-4xl flex-col justify-between p-5 md:p-10 lg:p-12"><div className="max-w-2xl pt-4 md:pt-8"><p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-[#538AC3]">{c.hero.eyebrow}</p><h1 className="text-[clamp(3rem,8.5vw,8rem)] font-bold leading-[0.88] tracking-[-0.06em] text-[#234173]">{c.hero.title}</h1><p className="mt-6 max-w-xl text-base font-medium leading-7 md:text-xl">{c.hero.body}</p><div className="mt-7 flex flex-wrap gap-3"><a href={waHref(language)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-[#234173] px-6 text-sm font-bold text-white" onClick={() => track('whatsapp_click', { placement: 'hero', language })}><WhatsAppIcon/>{c.common.whatsapp}</a><a href="#treatments" className="flex min-h-12 items-center gap-2 rounded-full border border-[#234173] bg-white/80 px-6 text-sm font-bold text-[#234173]">{c.common.explore}<Arrow/></a></div></div>
+        <div className="relative z-10 flex min-h-[calc(100vh-7rem)] max-w-4xl flex-col justify-between p-5 md:p-10 lg:p-12"><div className="max-w-2xl pt-4 md:pt-8"><p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-[#538AC3]">{c.hero.eyebrow}</p><h1 className="text-[clamp(3rem,8.5vw,8rem)] font-bold leading-[0.88] tracking-[-0.06em] text-[#234173]">{c.hero.title}</h1><p className="mt-6 max-w-xl text-base font-medium leading-7 md:text-xl">{c.hero.body}</p><div className="mt-7 flex flex-wrap gap-3"><BookingLink language={language}/><a href={waHref(language)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-[#234173] px-6 text-sm font-bold text-white" onClick={() => track('whatsapp_click', { placement: 'hero', language })}><WhatsAppIcon/>{c.common.whatsapp}</a><a href="#treatments" className="flex min-h-12 items-center gap-2 rounded-full border border-[#234173] bg-white/80 px-6 text-sm font-bold text-[#234173]">{c.common.explore}<Arrow/></a></div></div>
           <div className="mt-12 grid gap-3 sm:grid-cols-2"><div className="rounded-xl bg-white/85 p-4 backdrop-blur"><p className="text-sm font-bold text-[#234173]">{c.common.qualifier}</p><p className="mt-1 text-xs leading-5 text-[#64748B]">{c.hero.note}</p></div><div className="rounded-xl bg-[#234173] p-4 text-white sm:text-right"><p className="text-sm font-bold">{c.common.promise}</p><p className="mt-1 text-xs text-white/70">{c.common.location}</p></div></div>
         </div></div></section>
 
@@ -351,7 +355,7 @@ export default function App() {
 
       <Section id="faq"><div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.7fr_1.3fr]"><div className="lg:sticky lg:top-28 lg:self-start"><Intro eyebrow={c.faq.eyebrow} title={c.faq.title}/><p className="mt-6 rounded-xl bg-[#DCEAF7] p-4 text-sm font-semibold text-[#234173]">{c.common.qualifier}</p></div><div className="divide-y divide-[#DCEAF7] border-y border-[#DCEAF7]">{c.faq.items.map(([q, a], i) => <details key={q} className="group" open={i === 0}><summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-bold text-[#234173]">{q}<span className="text-2xl font-normal group-open:rotate-45">+</span></summary><p className="max-w-2xl pb-6 pr-8 text-sm leading-7 text-[#64748B] md:text-base">{a}</p></details>)}</div></div></Section>
 
-      <section id="visit" className="scroll-mt-20 px-3 pb-3 md:px-5 md:pb-5"><div className="mx-auto max-w-[1600px] overflow-hidden rounded-2xl bg-[#234173] text-white"><div className="grid gap-8 p-6 md:p-10 lg:grid-cols-[1fr_.9fr] lg:p-14"><div><Intro eyebrow={c.visit.eyebrow} title={c.visit.title} body={c.visit.body} light/><div className="mt-8 flex flex-wrap gap-3"><a href={waHref(language)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#234173]" onClick={() => track('whatsapp_click', { placement: 'visit', language })}><WhatsAppIcon/>{c.common.whatsapp}</a><a href="tel:+60397714550" className="flex min-h-12 items-center rounded-full border border-white/50 px-6 text-sm font-bold">{c.visit.call}</a></div></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1"><article className="rounded-xl bg-white p-5 text-[#1E293B]"><p className="text-xs font-bold uppercase tracking-widest text-[#538AC3]">{c.visit.addressLabel}</p><p className="mt-3 font-bold leading-6 text-[#234173]">{c.visit.address}</p><p className="mt-2 text-sm text-[#64748B]">{c.visit.landmark}</p><a href="https://www.google.com/maps/search/?api=1&query=G06%20%26%20G07%20VUE%20Residence%20Service%20Suite%20102%20Jalan%20Pahang%2053300%20Kuala%20Lumpur" target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-[#234173]">{c.visit.directions}<Arrow/></a></article>
+      <section id="visit" className="scroll-mt-20 px-3 pb-3 md:px-5 md:pb-5"><div className="mx-auto max-w-[1600px] overflow-hidden rounded-2xl bg-[#234173] text-white"><div className="grid gap-8 p-6 md:p-10 lg:grid-cols-[1fr_.9fr] lg:p-14"><div><Intro eyebrow={c.visit.eyebrow} title={c.visit.title} body={c.visit.body} light/><div className="mt-8 flex flex-wrap gap-3"><BookingLink language={language}/><a href={waHref(language)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#234173]" onClick={() => track('whatsapp_click', { placement: 'visit', language })}><WhatsAppIcon/>{c.common.whatsapp}</a><a href="tel:+60397714550" className="flex min-h-12 items-center rounded-full border border-white/50 px-6 text-sm font-bold">{c.visit.call}</a></div></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1"><article className="rounded-xl bg-white p-5 text-[#1E293B]"><p className="text-xs font-bold uppercase tracking-widest text-[#538AC3]">{c.visit.addressLabel}</p><p className="mt-3 font-bold leading-6 text-[#234173]">{c.visit.address}</p><p className="mt-2 text-sm text-[#64748B]">{c.visit.landmark}</p><a href="https://www.google.com/maps/search/?api=1&query=G06%20%26%20G07%20VUE%20Residence%20Service%20Suite%20102%20Jalan%20Pahang%2053300%20Kuala%20Lumpur" target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-[#234173]">{c.visit.directions}<Arrow/></a></article>
               <article className="rounded-xl bg-white/10 p-5">
                 <p className="text-xs font-bold uppercase tracking-widest text-[#DCEAF7]">{c.visit.phone}</p>
                 <a href="tel:+60397714550" className="mt-3 block text-lg font-bold">+60 3-9771 4550</a>

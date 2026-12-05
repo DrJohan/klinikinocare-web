@@ -10,6 +10,7 @@ export default defineConfig({
         en: 'en/index.html',
         ms: 'ms/index.html',
         biowound: 'biowound/index.html',
+        booking: 'booking/index.html',
       },
     },
   },
