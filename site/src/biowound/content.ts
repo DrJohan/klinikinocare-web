@@ -161,13 +161,11 @@ export const bioWoundContent = {
     visit: {
       eyebrow: 'Visit Klinik Inocare',
       title: 'Begin with a conversation',
-      body: 'Message or call our team to ask about a wound assessment. Please confirm current opening hours before travelling.',
+      body: 'Message or call our team to ask about a wound assessment.',
       addressLabel: 'Clinic address',
       landmark: 'Opposite HKL main entrance',
       directions: 'Open directions',
       phoneLabel: 'Contact',
-      hoursLabel: 'Before your visit',
-      hours: 'Please confirm the current opening hours and appointment availability with the clinic team.',
     },
     footer: {
       summary: 'Assessment-led wound care in Kuala Lumpur, with home-care options subject to suitability and availability.',
@@ -302,13 +300,11 @@ export const bioWoundContent = {
     visit: {
       eyebrow: 'Kunjungi Klinik Inocare',
       title: 'Mulakan dengan perbualan',
-      body: 'WhatsApp atau hubungi pasukan kami untuk bertanya tentang penilaian luka. Sila sahkan waktu operasi semasa sebelum datang.',
+      body: 'WhatsApp atau hubungi pasukan kami untuk bertanya tentang penilaian luka.',
       addressLabel: 'Alamat klinik',
       landmark: 'Bertentangan pintu masuk utama HKL',
       directions: 'Buka pandu arah',
       phoneLabel: 'Hubungi',
-      hoursLabel: 'Sebelum kunjungan',
-      hours: 'Sila sahkan waktu operasi semasa dan ketersediaan janji temu dengan pasukan klinik.',
     },
     footer: {
       summary: 'Penjagaan luka berasaskan penilaian di Kuala Lumpur, dengan pilihan penjagaan di rumah tertakluk pada kesesuaian dan ketersediaan.',

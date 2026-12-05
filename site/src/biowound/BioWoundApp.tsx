@@ -17,6 +17,7 @@ import clinician1024Avif from '../../assets/clinical-support-1024.avif';
 import clinician640Webp from '../../assets/clinical-support-640.webp';
 import clinician1024Webp from '../../assets/clinical-support-1024.webp';
 import WhatsAppIcon from '../components/WhatsAppIcon';
+import ClinicHours from '../components/ClinicHours';
 import { bioWoundContent, clinic, type BioWoundLocale } from './content';
 import {
   CONSENT_KEY,
@@ -367,7 +368,12 @@ export default function BioWoundApp() {
               <div><SectionIntro eyebrow={c.visit.eyebrow} title={c.visit.title} body={c.visit.body} light /><div className="mt-8 flex flex-wrap gap-3"><a href={whatsAppHref(locale)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#234173]" onClick={() => track('whatsapp_click', { placement: 'visit', locale })}><WhatsAppIcon />{c.cta}</a><a href={`tel:${clinic.primaryPhone}`} className="flex min-h-12 items-center rounded-full border border-white/50 px-6 text-sm font-bold">{c.call}</a></div></div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                 <article className="rounded-2xl bg-white p-6 text-[#1E293B]"><p className="text-xs font-bold uppercase tracking-widest text-[#538AC3]">{c.visit.addressLabel}</p><p className="mt-4 font-bold leading-6 text-[#234173]">{clinic.address}</p><p className="mt-2 text-sm text-[#64748B]">{c.visit.landmark}</p><a href={clinic.mapsUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-[#234173]">{c.visit.directions}<Arrow /></a></article>
-                <article className="rounded-2xl bg-white/10 p-6"><p className="text-xs font-bold uppercase tracking-widest text-[#DCEAF7]">{c.visit.phoneLabel}</p><a href={`tel:${clinic.primaryPhone}`} className="mt-4 block text-lg font-bold">{clinic.primaryPhoneLabel}</a><a href={`tel:${clinic.mobilePhone}`} className="mt-1 block text-lg font-bold">{clinic.mobilePhoneLabel}</a><p className="mt-6 text-xs font-bold uppercase tracking-widest text-[#DCEAF7]">{c.visit.hoursLabel}</p><p className="mt-2 text-sm leading-6 text-white/75">{c.visit.hours}</p></article>
+                <article className="rounded-2xl bg-white/10 p-6">
+                  <p className="text-xs font-bold uppercase tracking-widest text-[#DCEAF7]">{c.visit.phoneLabel}</p>
+                  <a href={`tel:${clinic.primaryPhone}`} className="mt-4 block text-lg font-bold">{clinic.primaryPhoneLabel}</a>
+                  <a href={`tel:${clinic.mobilePhone}`} className="mt-1 block text-lg font-bold">{clinic.mobilePhoneLabel}</a>
+                  <ClinicHours locale={locale} />
+                </article>
               </div>
             </div>
             <footer className="bg-white px-6 py-9 text-[#234173] sm:px-10 lg:px-14">
