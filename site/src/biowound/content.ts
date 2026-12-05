@@ -1,4 +1,26 @@
+import diabeticFootImage from '../../assets/biowound/diabetic-foot.webp';
+import pressureWoundImage from '../../assets/biowound/pressure-wound.webp';
+import legUlcerImage from '../../assets/biowound/leg-ulcer.webp';
+import postOperativeImage from '../../assets/biowound/post-operative.webp';
+import hardToHealImage from '../../assets/biowound/hard-to-heal.webp';
+import caregiverSupportImage from '../../assets/biowound/caregiver-support.webp';
+
 export type BioWoundLocale = 'en' | 'ms';
+
+const woundPhotoCredits = {
+  diabeticFoot: {
+    label: 'Nagasaki et al. (2025), Fig. 1a',
+    url: 'https://doi.org/10.3390/jcm14030646',
+  },
+  pressureWound: {
+    label: 'Broth, Järvelä & Tiainen (2018), Fig. 2',
+    url: 'https://doi.org/10.4236/jbise.2018.115007',
+  },
+  legUlcer: {
+    label: 'Kharazm et al. (2025), Fig. 1',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12001099/#f0005',
+  },
+};
 
 export const clinic = {
   whatsappNumber: '60178974751',
@@ -46,14 +68,50 @@ export const bioWoundContent = {
       eyebrow: 'Who we help',
       title: 'When a wound needs structured care',
       intro: 'Speak with our team if you have a wound that is slow to improve, keeps returning or needs professional dressing and monitoring.',
+      photoNotice: 'This section includes clinical photographs of open wounds.',
+      photoCropNote: 'Cropped for display',
       items: [
-        ['Diabetic foot wounds', 'Foot wounds in people living with diabetes need timely assessment and attention to pressure and overall health.'],
-        ['Pressure wounds', 'Wounds linked to prolonged pressure may need pressure relief, skin protection and an individual plan.'],
-        ['Leg ulcers', 'A clinician can assess the wound and whether circulation or other health factors may need further attention.'],
-        ['Post-operative wounds', 'For wounds that need dressing support, review or monitoring after a procedure.'],
-        ['Hard-to-heal wounds', 'For a wound that has stalled, changed or has not progressed as expected.'],
-        ['Caregiver support', 'Clear guidance for family members or carers supporting day-to-day wound care.'],
+        {
+          title: 'Diabetic foot wounds',
+          body: 'Foot wounds in people living with diabetes need timely assessment and attention to pressure and overall health.',
+          image: diabeticFootImage,
+          imageAlt: 'Clinical photograph of a diabetic ulcer on the top of a toe.',
+          credit: woundPhotoCredits.diabeticFoot,
+        },
+        {
+          title: 'Pressure wounds',
+          body: 'Wounds linked to prolonged pressure may need pressure relief, skin protection and an individual plan.',
+          image: pressureWoundImage,
+          imageAlt: 'Clinical photograph of open pressure ulcers on both heels.',
+          credit: woundPhotoCredits.pressureWound,
+        },
+        {
+          title: 'Leg ulcers',
+          body: 'A clinician can assess the wound and whether circulation or other health factors may need further attention.',
+          image: legUlcerImage,
+          imageAlt: 'Clinical photograph of a venous ulcer on the lower leg.',
+          credit: woundPhotoCredits.legUlcer,
+        },
+        {
+          title: 'Post-operative wounds',
+          body: 'For wounds that need dressing support, review or monitoring after a procedure.',
+          image: postOperativeImage,
+          imageAlt: 'A clean surgical dressing covers the front of a knee.',
+        },
+        {
+          title: 'Hard-to-heal wounds',
+          body: 'For a wound that has stalled, changed or has not progressed as expected.',
+          image: hardToHealImage,
+          imageAlt: 'A clinician takes notes beside a patient with a dressing on his upper arm.',
+        },
+        {
+          title: 'Caregiver support',
+          body: 'Clear guidance for family members or carers supporting day-to-day wound care.',
+          image: caregiverSupportImage,
+          imageAlt: 'A clinician discusses a care plan with an older patient and her family caregiver.',
+        },
       ],
+      imageNote: 'The post-operative wound, hard-to-heal wound and caregiver support cards use AI-generated illustrations.',
       safety: 'If you are very unwell, bleeding heavily or believe this is an emergency, call 999 or go to the nearest Emergency Department. WhatsApp is not an emergency service.',
     },
     assessment: {
@@ -151,14 +209,50 @@ export const bioWoundContent = {
       eyebrow: 'Siapa yang kami bantu',
       title: 'Apabila luka memerlukan penjagaan teratur',
       intro: 'Hubungi pasukan kami jika luka lambat pulih, berulang atau memerlukan balutan dan pemantauan profesional.',
+      photoNotice: 'Bahagian ini memaparkan foto klinikal luka terbuka.',
+      photoCropNote: 'Foto dipangkas untuk paparan',
       items: [
-        ['Luka kaki diabetes', 'Luka kaki bagi penghidap diabetes perlu dinilai awal dengan perhatian kepada tekanan dan kesihatan keseluruhan.'],
-        ['Luka tekanan', 'Luka akibat tekanan berpanjangan mungkin memerlukan pengurangan tekanan, perlindungan kulit dan pelan individu.'],
-        ['Ulser kaki', 'Doktor boleh menilai luka serta sama ada peredaran darah atau faktor kesihatan lain memerlukan perhatian lanjut.'],
-        ['Luka selepas pembedahan', 'Untuk luka yang memerlukan bantuan balutan, penilaian atau pemantauan selepas prosedur.'],
-        ['Luka sukar sembuh', 'Untuk luka yang terhenti proses penyembuhan, berubah atau tidak pulih seperti yang dijangka.'],
-        ['Sokongan penjaga', 'Panduan jelas untuk ahli keluarga atau penjaga yang membantu penjagaan luka harian.'],
+        {
+          title: 'Luka kaki diabetes',
+          body: 'Luka kaki bagi penghidap diabetes perlu dinilai awal dengan perhatian kepada tekanan dan kesihatan keseluruhan.',
+          image: diabeticFootImage,
+          imageAlt: 'Foto klinikal ulser kaki diabetes pada bahagian atas jari kaki.',
+          credit: woundPhotoCredits.diabeticFoot,
+        },
+        {
+          title: 'Luka tekanan',
+          body: 'Luka akibat tekanan berpanjangan mungkin memerlukan pengurangan tekanan, perlindungan kulit dan pelan individu.',
+          image: pressureWoundImage,
+          imageAlt: 'Foto klinikal ulser tekanan terbuka pada kedua-dua tumit.',
+          credit: woundPhotoCredits.pressureWound,
+        },
+        {
+          title: 'Ulser kaki',
+          body: 'Doktor boleh menilai luka serta sama ada peredaran darah atau faktor kesihatan lain memerlukan perhatian lanjut.',
+          image: legUlcerImage,
+          imageAlt: 'Foto klinikal ulser vena pada bahagian bawah kaki.',
+          credit: woundPhotoCredits.legUlcer,
+        },
+        {
+          title: 'Luka selepas pembedahan',
+          body: 'Untuk luka yang memerlukan bantuan balutan, penilaian atau pemantauan selepas prosedur.',
+          image: postOperativeImage,
+          imageAlt: 'Balutan pembedahan yang bersih menutupi bahagian depan lutut.',
+        },
+        {
+          title: 'Luka sukar sembuh',
+          body: 'Untuk luka yang terhenti proses penyembuhan, berubah atau tidak pulih seperti yang dijangka.',
+          image: hardToHealImage,
+          imageAlt: 'Petugas kesihatan mencatat maklumat di sebelah pesakit yang memakai balutan pada lengan atas.',
+        },
+        {
+          title: 'Sokongan penjaga',
+          body: 'Panduan jelas untuk ahli keluarga atau penjaga yang membantu penjagaan luka harian.',
+          image: caregiverSupportImage,
+          imageAlt: 'Petugas kesihatan membincangkan pelan penjagaan bersama pesakit warga emas dan ahli keluarga yang menjaganya.',
+        },
       ],
+      imageNote: 'Kad luka selepas pembedahan, luka sukar sembuh dan sokongan penjaga menggunakan ilustrasi yang dijana oleh AI.',
       safety: 'Jika anda sangat tidak sihat, mengalami pendarahan banyak atau menganggapnya kecemasan, hubungi 999 atau pergi ke Jabatan Kecemasan terdekat. WhatsApp bukan perkhidmatan kecemasan.',
     },
     assessment: {

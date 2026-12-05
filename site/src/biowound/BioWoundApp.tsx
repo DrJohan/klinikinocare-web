@@ -255,15 +255,35 @@ export default function BioWoundApp() {
         <Section id="who-we-help" className="bg-[#234173] text-white">
           <div className="mx-auto max-w-7xl">
             <SectionIntro eyebrow={c.who.eyebrow} title={c.who.title} body={c.who.intro} light />
-            <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {c.who.items.map(([title, body], index) => (
-                <article key={title} className={`min-w-0 rounded-2xl p-6 ${index === 0 ? 'bg-[#538AC3]' : 'bg-white'}`}>
-                  <span className={`text-xs font-bold ${index === 0 ? 'text-white/75' : 'text-[#538AC3]'}`}>0{index + 1}</span>
-                  <h3 className={`mt-8 text-2xl font-bold tracking-[-0.03em] ${index === 0 ? 'text-white' : 'text-[#234173]'}`}>{title}</h3>
-                  <p className={`mt-4 text-sm leading-6 ${index === 0 ? 'text-white/80' : 'text-[#64748B]'}`}>{body}</p>
+            <p className="mt-8 text-sm text-white/80">{c.who.photoNotice}</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {c.who.items.map((item) => (
+                <article key={item.image} className="min-w-0 overflow-hidden rounded-2xl bg-white">
+                  <img
+                    src={item.image}
+                    alt={item.imageAlt}
+                    width={800}
+                    height={500}
+                    loading="lazy"
+                    decoding="async"
+                    className="block aspect-[8/5] w-full bg-[#DCEAF7] object-cover"
+                  />
+                  <div className="p-5 sm:p-6">
+                    <h3 className="text-2xl font-bold tracking-[-0.03em] text-[#234173]">{item.title}</h3>
+                    <p className="mt-3 text-sm leading-6 text-[#64748B]">{item.body}</p>
+                    {'credit' in item && (
+                      <p className="mt-4 border-t border-[#DCEAF7] pt-3 text-xs leading-5 text-[#475569]">
+                        <a href={item.credit.url} className="font-semibold underline">{item.credit.label}</a>
+                        {' · '}
+                        <a href="https://creativecommons.org/licenses/by/4.0/" className="font-semibold underline">CC BY 4.0</a>
+                        {' · '}{c.who.photoCropNote}
+                      </p>
+                    )}
+                  </div>
                 </article>
               ))}
             </div>
+            <p className="mt-3 text-sm text-white/80">{c.who.imageNote}</p>
             <p className="mt-6 rounded-2xl border border-white/25 bg-white/10 p-5 text-sm font-semibold leading-6 text-white">{c.who.safety}</p>
           </div>
         </Section>
