@@ -28,7 +28,7 @@ const clinicPhotos = {
     ms: ['Laluan ke pintu masuk', 'Laluan berbumbung dengan pokok hiasan menuju ke pintu masuk klinik.'],
   },
   entrance: {
-    en: ['Clinic doors', 'Glass doors under the Klinik Inocare sign.'],
+    en: ['Clinic entrance', 'Glass doors under the Klinik Inocare sign.'],
     ms: ['Pintu klinik', 'Pintu kaca di bawah papan tanda Klinik Inocare.'],
   },
 } as const;
