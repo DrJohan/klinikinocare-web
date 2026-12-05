@@ -12,12 +12,9 @@ import foot1536Avif from '../../assets/cellmax-care-1536.avif';
 import foot640Webp from '../../assets/cellmax-care-640.webp';
 import foot1024Webp from '../../assets/cellmax-care-1024.webp';
 import foot1536Webp from '../../assets/cellmax-care-1536.webp';
-import clinician640Avif from '../../assets/clinical-support-640.avif';
-import clinician1024Avif from '../../assets/clinical-support-1024.avif';
-import clinician640Webp from '../../assets/clinical-support-640.webp';
-import clinician1024Webp from '../../assets/clinical-support-1024.webp';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import ClinicHours from '../components/ClinicHours';
+import { ClinicArrivalPhotos, ClinicPhoto } from '../components/ClinicPhotos';
 import { bioWoundContent, clinic, type BioWoundLocale } from './content';
 import {
   CONSENT_KEY,
@@ -335,8 +332,8 @@ export default function BioWoundApp() {
 
         <Section id="home-care">
           <div className="mx-auto grid max-w-7xl overflow-hidden rounded-3xl border border-[#DCEAF7] lg:grid-cols-[.9fr_1.1fr]">
-            <div className="relative min-h-[28rem] bg-[#DCEAF7]">
-              <Picture alt={locale === 'ms' ? 'Doktor menerangkan langkah penjagaan' : 'Doctor explaining the next step in care'} avif={`${clinician640Avif} 640w, ${clinician1024Avif} 1024w`} webp={`${clinician640Webp} 640w, ${clinician1024Webp} 1024w`} fallback={clinician1024Webp} className="absolute inset-0 h-full w-full object-cover object-center" />
+            <div className="grid min-w-0 content-center bg-[#F7F9FC] p-4 sm:p-6">
+              <ClinicPhoto name="treatment-room" locale={locale} sizes="(min-width: 1328px) 528px, (min-width: 1024px) calc(45vw - 72px), (min-width: 640px) calc(100vw - 98px), calc(100vw - 66px)" />
             </div>
             <div className="flex min-w-0 flex-col justify-center p-6 sm:p-10 lg:p-14">
               <SectionIntro eyebrow={c.homeCare.eyebrow} title={c.homeCare.title} body={c.homeCare.body} />
@@ -376,6 +373,7 @@ export default function BioWoundApp() {
                 </article>
               </div>
             </div>
+            <ClinicArrivalPhotos locale={locale} />
             <footer className="bg-white px-6 py-9 text-[#234173] sm:px-10 lg:px-14">
               <div className="grid gap-8 md:grid-cols-[1fr_auto]">
                 <div><img src={logoDefault} width="2560" height="654" alt="Klinik Inocare" className="h-auto w-44" /><p className="mt-4 max-w-lg text-sm leading-6 text-[#64748B]">{c.footer.summary}</p></div>
