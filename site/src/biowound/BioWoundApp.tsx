@@ -377,7 +377,7 @@ export default function BioWoundApp() {
             <footer className="bg-white px-6 py-9 text-[#234173] sm:px-10 lg:px-14">
               <div className="grid gap-8 md:grid-cols-[1fr_auto]">
                 <div><img src={logoDefault} width="2560" height="654" alt="Klinik Inocare" className="h-auto w-44" /><p className="mt-4 max-w-lg text-sm leading-6 text-[#64748B]">{c.footer.summary}</p></div>
-                <div className="flex flex-col items-start"><a href={clinic.mainWebsite} target="_blank" rel="noreferrer" className="flex min-h-11 items-center text-sm font-semibold">{c.footer.mainSite}</a><a href={clinic.woundCareSource} target="_blank" rel="noreferrer" className="flex min-h-11 max-w-md items-center text-left text-sm font-semibold">{c.footer.source}</a><button type="button" onClick={() => setConsent(null)} className="min-h-11 text-sm font-semibold">{locale === 'ms' ? 'Tetapan privasi' : 'Privacy settings'}</button></div>
+                <div className="flex flex-col items-start"><a href={locale === 'ms' ? '/ms/' : '/'} className="flex min-h-11 items-center text-sm font-semibold">{c.footer.mainSite}</a><a href={clinic.woundCareSource} target="_blank" rel="noreferrer" className="flex min-h-11 max-w-md items-center text-left text-sm font-semibold">{c.footer.source}</a><button type="button" onClick={() => setConsent(null)} className="min-h-11 text-sm font-semibold">{locale === 'ms' ? 'Tetapan privasi' : 'Privacy settings'}</button></div>
               </div>
               <div className="mt-8 border-t border-[#DCEAF7] pt-6 text-xs leading-5 text-[#64748B]"><p>{c.footer.medical}</p><p className="mt-2">© {new Date().getFullYear()} {c.footer.rights}</p></div>
             </footer>

@@ -31,7 +31,6 @@ export const clinic = {
   address: 'G06 & G07, VUE Residence Service Suite 102, Jalan Pahang, 53300 Kuala Lumpur',
   mapsUrl:
     'https://www.google.com/maps/search/?api=1&query=G06%20%26%20G07%20VUE%20Residence%20Service%20Suite%20102%20Jalan%20Pahang%2053300%20Kuala%20Lumpur',
-  mainWebsite: 'https://klinikinocare.com/',
   woundCareSource: 'https://www.moh.gov.my/moh/resources/Penerbitan/Garis%20Panduan/Garis%20Panduan%20Umum%28KKM%29/Wound_Care_Manual.pdf',
 } as const;
 
