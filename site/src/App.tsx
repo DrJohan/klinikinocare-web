@@ -27,6 +27,7 @@ import { ClinicArrivalPhotos, ClinicInteriorPhotos } from './components/ClinicPh
 import ClinicReasonIcon from './components/ClinicReasonIcon';
 import { waHref, type Locale } from './clinicContact';
 import { bookingPageHref, bookingUrl } from './booking/config';
+import { bioWoundPaths, clinic } from './clinic';
 
 type ServiceId = 'wound' | 'knee' | 'hair';
 type Consent = 'granted' | 'denied' | null;
@@ -59,7 +60,7 @@ const content = {
       points: [['A guided decision', 'Your clinician explains which options may be appropriate and why.'], ['A personal pathway', 'The plan is matched to findings from your assessment.'], ['Planned follow-up', 'Progress and next steps are reviewed with you over time.']],
     },
     treatments: {
-      eyebrow: 'Three care pathways', title: 'Start with the concern that matters to you', intro: 'These pathways are informational. A clinician must assess you before discussing a suitable treatment plan.', ask: 'Ask about', learnWound: 'Explore BioWound',
+      eyebrow: 'Three care pathways', title: 'Start with the concern that matters to you', intro: 'These pathways are informational. A clinician must assess you before discussing a suitable treatment plan.', ask: 'Ask about', learnWound: 'Wound care at Klinik Inocare',
       items: [
         { id: 'wound' as ServiceId, num: '01', title: 'Wound Care', topic: 'wound care', summary: 'For wounds that are slow to heal or need structured clinical follow-up.', assessment: 'Assessment considers the wound, surrounding skin, general health and current care needs.' },
         { id: 'knee' as ServiceId, num: '02', title: 'Knee Treatment', topic: 'knee treatment', summary: 'For ongoing knee discomfort, stiffness or changes in movement and function.', assessment: 'Assessment reviews symptoms, function, health history and whether further investigation is appropriate.' },
@@ -103,7 +104,7 @@ const content = {
         ['Can this website diagnose my condition?', 'No. This page provides general information and does not replace an examination or diagnosis by a qualified healthcare professional.'],
       ],
     },
-    visit: { eyebrow: 'Visit Klinik Inocare', title: 'Care starts with a conversation', body: 'Contact the clinic team to ask about a pathway or arrange an assessment.', addressLabel: 'Address', address: 'G06 & G07, VUE Residence Service Suite 102, Jalan Pahang, 53300 Kuala Lumpur', landmark: 'Opposite HKL main entrance', phone: 'Phone', directions: 'Open directions', call: 'Call clinic', website: 'Main clinic website' },
+    visit: { eyebrow: 'Visit Klinik Inocare', title: 'Care starts with a conversation', body: 'Contact the clinic team to ask about a pathway or arrange an assessment.', addressLabel: 'Address', landmark: 'Opposite HKL main entrance', phone: 'Phone', directions: 'Open directions', call: 'Call clinic', website: 'Main clinic website' },
     footer: { summary: 'Assessment-led wound, knee and hair care in Kuala Lumpur.', privacy: 'Privacy notice', settings: 'Privacy settings', medical: 'Medical information on this website is general and does not replace clinical assessment, diagnosis or emergency care.', rights: 'Klinik Inocare. All rights reserved.' },
     privacy: { title: 'Privacy notice', body: 'This page uses optional analytics only after you allow analytics storage. WhatsApp is a separate service. Please avoid sending urgent or unnecessary sensitive information in your first message.', analytics: 'Analytics helps us understand visits, language use, pathway interest and outbound WhatsApp clicks. It is not used to diagnose or assess your health.', close: 'Close privacy notice' },
     consent: { title: 'Your privacy choices', body: 'Allow optional analytics to help us understand how this page is used. You can change this choice later.', accept: 'Allow analytics', decline: 'Decline', learn: 'Read privacy notice' },
@@ -121,7 +122,7 @@ const content = {
       points: [['Keputusan berpandu', 'Doktor menerangkan pilihan yang mungkin sesuai dan sebabnya.'], ['Laluan peribadi', 'Pelan dipadankan dengan dapatan daripada penilaian anda.'], ['Susulan terancang', 'Kemajuan dan langkah seterusnya dinilai bersama anda.']],
     },
     treatments: {
-      eyebrow: 'Tiga laluan penjagaan', title: 'Mulakan dengan masalah yang penting bagi anda', intro: 'Maklumat ini ialah panduan umum. Doktor perlu menilai anda sebelum membincangkan pelan rawatan yang sesuai.', ask: 'Tanya tentang', learnWound: 'Lihat BioWound',
+      eyebrow: 'Tiga laluan penjagaan', title: 'Mulakan dengan masalah yang penting bagi anda', intro: 'Maklumat ini ialah panduan umum. Doktor perlu menilai anda sebelum membincangkan pelan rawatan yang sesuai.', ask: 'Tanya tentang', learnWound: 'Rawatan luka di Klinik Inocare',
       items: [
         { id: 'wound' as ServiceId, num: '01', title: 'Penjagaan Luka', topic: 'penjagaan luka', summary: 'Untuk luka yang lambat sembuh atau memerlukan susulan klinikal teratur.', assessment: 'Penilaian mengambil kira luka, kulit di sekelilingnya, kesihatan umum dan keperluan penjagaan semasa.' },
         { id: 'knee' as ServiceId, num: '02', title: 'Rawatan Lutut', topic: 'rawatan lutut', summary: 'Untuk ketidakselesaan lutut, kekakuan atau perubahan pergerakan dan fungsi yang berterusan.', assessment: 'Penilaian meneliti gejala, fungsi, sejarah kesihatan dan sama ada pemeriksaan lanjut sesuai.' },
@@ -165,15 +166,14 @@ const content = {
         ['Bolehkah laman ini mendiagnosis keadaan saya?', 'Tidak. Halaman ini menyediakan maklumat umum dan tidak menggantikan pemeriksaan atau diagnosis oleh profesional kesihatan berkelayakan.'],
       ],
     },
-    visit: { eyebrow: 'Kunjungi Klinik Inocare', title: 'Penjagaan bermula dengan perbualan', body: 'Hubungi pasukan klinik untuk bertanya tentang laluan penjagaan atau mengatur penilaian.', addressLabel: 'Alamat', address: 'G06 & G07, VUE Residence Service Suite 102, Jalan Pahang, 53300 Kuala Lumpur', landmark: 'Bertentangan pintu masuk utama HKL', phone: 'Telefon', directions: 'Buka pandu arah', call: 'Hubungi klinik', website: 'Laman utama klinik' },
+    visit: { eyebrow: 'Kunjungi Klinik Inocare', title: 'Penjagaan bermula dengan perbualan', body: 'Hubungi pasukan klinik untuk bertanya tentang laluan penjagaan atau mengatur penilaian.', addressLabel: 'Alamat', landmark: 'Bertentangan pintu masuk utama HKL', phone: 'Telefon', directions: 'Buka pandu arah', call: 'Hubungi klinik', website: 'Laman utama klinik' },
     footer: { summary: 'Penjagaan luka, lutut dan rambut berasaskan penilaian di Kuala Lumpur.', privacy: 'Notis privasi', settings: 'Tetapan privasi', medical: 'Maklumat perubatan di laman ini adalah umum dan tidak menggantikan penilaian klinikal, diagnosis atau rawatan kecemasan.', rights: 'Klinik Inocare. Hak cipta terpelihara.' },
     privacy: { title: 'Notis privasi', body: 'Halaman ini hanya menggunakan analitik pilihan selepas anda membenarkan penyimpanan analitik. WhatsApp ialah perkhidmatan berasingan. Elakkan menghantar maklumat segera atau sensitif yang tidak diperlukan dalam mesej pertama.', analytics: 'Analitik membantu kami memahami kunjungan, penggunaan bahasa, minat terhadap laluan penjagaan dan klik ke WhatsApp. Data ini tidak digunakan untuk mendiagnosis atau menilai kesihatan anda.', close: 'Tutup notis privasi' },
     consent: { title: 'Pilihan privasi anda', body: 'Benarkan analitik pilihan untuk membantu kami memahami penggunaan halaman ini. Anda boleh mengubah pilihan ini kemudian.', accept: 'Benarkan analitik', decline: 'Tolak', learn: 'Baca notis privasi' },
   },
 } as const;
 
-const locale = (): Locale => typeof window !== 'undefined' && /^\/ms(?:\/|$)/.test(location.pathname) ? 'ms' : 'en';
-const langHref = (target: Locale) => `/${target}/${typeof window === 'undefined' ? '' : location.hash}`;
+const langHref = (target: Locale) => '/' + target + '/';
 
 function ensureGtag() {
   window.dataLayer ??= [];
@@ -199,7 +199,7 @@ function track(name: string, params: Record<string, string | number> = {}) {
 }
 
 function switchLanguage(event: MouseEvent<HTMLAnchorElement>, target: Locale) {
-  event.currentTarget.href = langHref(target);
+  event.currentTarget.href = langHref(target) + location.hash;
   track('language_switch', { language: target });
 }
 
@@ -238,11 +238,11 @@ function Nav({ language }: { language: Locale }) {
     addEventListener('keydown', close); addEventListener('pointerdown', outside);
     return () => { document.body.style.overflow = ''; removeEventListener('keydown', close); removeEventListener('pointerdown', outside); };
   }, [open, training]);
-  const links = [[c.nav.home, '#home'], [c.nav.biowound, '/biowound/'], [c.nav.cellmax, '#cellmax'], [c.nav.treatments, '#treatments'], [c.nav.why, '#why'], [c.nav.journey, '#journey'], [c.nav.faq, '#faq'], [c.nav.visit, '#visit']];
+  const links = [[c.nav.home, '#home'], [c.nav.biowound, bioWoundPaths[language]], [c.nav.cellmax, '#cellmax'], [c.nav.treatments, '#treatments'], [c.nav.why, '#why'], [c.nav.journey, '#journey'], [c.nav.faq, '#faq'], [c.nav.visit, '#visit']];
   return <>
     <nav className="fixed inset-x-0 top-0 z-50 border-b border-[#DCEAF7]/70 bg-white/90 px-4 py-2 backdrop-blur-xl md:px-6" aria-label={c.a11y.navigation}><div className="mx-auto flex max-w-[1600px] items-center justify-between">
       <a href="#home" className="rounded focus-visible:ring-2 focus-visible:ring-[#538AC3]" aria-label={c.a11y.home}><img src={logoDefault} width="2560" height="654" alt="Klinik Inocare" className="h-auto w-40 md:w-48"/></a>
-      <div className="hidden items-center gap-3 md:flex lg:gap-5"><a href="/biowound/" className="flex min-h-11 items-center rounded-full bg-[#DCEAF7] px-4 text-sm font-bold text-[#234173]">{c.nav.biowound}</a><a href="#treatments" className="hidden py-3 text-sm font-semibold text-[#234173] xl:block">{c.nav.treatments}</a><a href="#why" className="hidden py-3 text-sm font-semibold text-[#234173] lg:block">{c.nav.why}</a><a href="#visit" className="hidden py-3 text-sm font-semibold text-[#234173] lg:block">{c.nav.visit}</a>
+      <div className="hidden items-center gap-3 md:flex lg:gap-5"><a href={bioWoundPaths[language]} className="flex min-h-11 items-center rounded-full bg-[#DCEAF7] px-4 text-sm font-bold text-[#234173]">{c.nav.biowound}</a><a href="#treatments" className="hidden py-3 text-sm font-semibold text-[#234173] xl:block">{c.nav.treatments}</a><a href="#why" className="hidden py-3 text-sm font-semibold text-[#234173] lg:block">{c.nav.why}</a><a href="#visit" className="hidden py-3 text-sm font-semibold text-[#234173] lg:block">{c.nav.visit}</a>
         <div ref={trainingRef} className="relative"><button type="button" className="min-h-11 text-sm font-semibold text-[#234173]" aria-expanded={training} onClick={() => setTraining(!training)}>{c.nav.training} ⌄</button><div className={`absolute right-0 top-full w-72 rounded-2xl border border-[#DCEAF7] bg-white p-2 shadow-2xl ${training ? 'block' : 'hidden'}`}>{presentations.map((p) => <a key={p.id} href={p.href} className="block rounded-xl px-3 py-3 hover:bg-[#F7F9FC]"><b className="block text-sm text-[#234173]">{p.title}</b><span className="mt-1 block text-xs text-[#64748B]">{p.description}</span></a>)}</div></div>
         <a href={langHref(targetLanguage)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#DCEAF7] px-3 text-sm font-bold text-[#234173]" aria-label={c.switchAria} onClick={(event) => switchLanguage(event, targetLanguage)}>{c.switchLabel}</a>
         <a href={waHref(language)} target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-2 rounded-full bg-[#234173] px-5 text-sm font-bold text-white" onClick={() => track('whatsapp_click', { placement: 'navigation', language })}><WhatsAppIcon/>{c.common.whatsapp}</a>
@@ -265,15 +265,13 @@ function Section({ id, children, className = '' }: { id: string; children: React
   return <section id={id} className={`scroll-mt-20 px-4 py-20 md:px-6 md:py-28 ${className}`}>{children}</section>;
 }
 
-export default function App() {
-  const language = locale();
+export default function App({ language }: { language: Locale }) {
   const targetLanguage: Locale = language === 'en' ? 'ms' : 'en';
   const c = content[language];
   const [consent, setConsent] = useState<Consent>(null);
   const privacyRef = useRef<HTMLDialogElement>(null);
   const depths = useRef(new Set<number>());
   useEffect(() => {
-    document.documentElement.lang = language === 'ms' ? 'ms-MY' : 'en-MY';
     const saved = localStorage.getItem(CONSENT_KEY);
     const initial = saved === 'granted' || saved === 'denied' ? saved : null;
     setConsent(initial); ensureGtag();
@@ -297,7 +295,7 @@ export default function App() {
 
       <Section id="cellmax"><div className="mx-auto grid min-w-0 max-w-7xl gap-5 lg:grid-cols-[.92fr_1.08fr]"><div className="flex min-w-0 flex-col justify-between rounded-2xl bg-[#F7F9FC] p-6 md:p-10"><div className="min-w-0"><p className="mb-4 text-xs font-bold uppercase tracking-[.18em] text-[#538AC3]">{c.cellmax.eyebrow}</p><h2 className="text-[clamp(1.95rem,5vw,4.25rem)] font-bold leading-[.92] tracking-[-.05em] text-[#234173]">{c.cellmax.title}</h2><p className="mt-6 text-base leading-7 text-[#64748B] md:text-lg">{c.cellmax.body}</p></div><p className="mt-10 rounded-xl border border-[#DCEAF7] bg-white p-5 text-sm font-semibold leading-6 text-[#234173]">{c.cellmax.qualifier}</p></div><div className="relative min-h-[560px] min-w-0 overflow-hidden rounded-2xl bg-[#234173]"><Picture alt="" avif={`${cellmax640Avif} 640w, ${cellmax1024Avif} 1024w, ${cellmax1536Avif} 1536w`} webp={`${cellmax640Webp} 640w, ${cellmax1024Webp} 1024w, ${cellmax1536Webp} 1536w`} fallback={cellmax1024Webp} className="absolute inset-0 h-full w-full object-cover"/><div className="absolute inset-0 bg-[#234173]/45"/><div className="absolute inset-x-4 bottom-4 grid gap-2 md:inset-x-6 md:bottom-6 md:grid-cols-3">{c.cellmax.points.map(([title, text]) => <article key={title} className="rounded-xl bg-white/95 p-4"><h3 className="font-bold text-[#234173]">{title}</h3><p className="mt-2 text-xs leading-5 text-[#64748B]">{text}</p></article>)}</div></div></div></Section>
 
-      <Section id="treatments" className="bg-[#234173]"><div className="mx-auto max-w-7xl"><Intro eyebrow={c.treatments.eyebrow} title={c.treatments.title} body={c.treatments.intro} light/><div className="mt-12 grid gap-4 lg:grid-cols-3">{c.treatments.items.map((item) => <article key={item.id} className="flex min-h-[430px] flex-col justify-between rounded-2xl bg-white p-6 md:p-8"><div><span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#DCEAF7] text-xs font-bold text-[#234173]">{item.num}</span><h3 className="mt-8 text-4xl font-bold tracking-[-.04em] text-[#234173]">{item.title}</h3><p className="mt-6 leading-7">{item.summary}</p><p className="mt-4 border-l-2 border-[#538AC3] pl-4 text-sm leading-6 text-[#64748B]">{item.assessment}</p></div><div className="mt-8 grid gap-2">{item.id === 'knee' && <a href={`/panduan-lutut/?lang=${language}&utm_source=website&utm_content=knee`} className="flex min-h-12 items-center justify-between rounded-full bg-[#234173] px-5 text-sm font-bold text-white hover:bg-[#19335c]">{language === 'ms' ? 'Panduan lutut percuma' : 'Free knee care guide (BM)'}<Arrow/></a>}{item.id === 'wound' && <a href="/biowound/" className="flex min-h-12 items-center justify-between rounded-full bg-[#234173] px-5 text-sm font-bold text-white" onClick={() => track('biowound_click', { placement: 'pathway', language })}>{c.treatments.learnWound}<Arrow/></a>}<a href={waHref(language, item.topic)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-between rounded-full bg-[#F7F9FC] px-5 text-sm font-bold text-[#234173]" onClick={() => { track('service_interest', { service: item.id, language }); track('whatsapp_click', { placement: 'pathway', service: item.id, language }); }}>{c.treatments.ask} {item.title}<Arrow/></a></div></article>)}</div></div></Section>
+      <Section id="treatments" className="bg-[#234173]"><div className="mx-auto max-w-7xl"><Intro eyebrow={c.treatments.eyebrow} title={c.treatments.title} body={c.treatments.intro} light/><div className="mt-12 grid gap-4 lg:grid-cols-3">{c.treatments.items.map((item) => <article key={item.id} className="flex min-h-[430px] flex-col justify-between rounded-2xl bg-white p-6 md:p-8"><div><span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#DCEAF7] text-xs font-bold text-[#234173]">{item.num}</span><h3 className="mt-8 text-4xl font-bold tracking-[-.04em] text-[#234173]">{item.title}</h3><p className="mt-6 leading-7">{item.summary}</p><p className="mt-4 border-l-2 border-[#538AC3] pl-4 text-sm leading-6 text-[#64748B]">{item.assessment}</p></div><div className="mt-8 grid gap-2">{item.id === 'knee' && <a href={`/panduan-lutut/?lang=${language}&utm_source=website&utm_content=knee`} className="flex min-h-12 items-center justify-between rounded-full bg-[#234173] px-5 text-sm font-bold text-white hover:bg-[#19335c]">{language === 'ms' ? 'Panduan lutut percuma' : 'Free knee care guide (BM)'}<Arrow/></a>}{item.id === 'wound' && <a href={bioWoundPaths[language]} className="flex min-h-12 items-center justify-between rounded-full bg-[#234173] px-5 text-sm font-bold text-white" onClick={() => track('biowound_click', { placement: 'pathway', language })}>{c.treatments.learnWound}<Arrow/></a>}<a href={waHref(language, item.topic)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-between rounded-full bg-[#F7F9FC] px-5 text-sm font-bold text-[#234173]" onClick={() => { track('service_interest', { service: item.id, language }); track('whatsapp_click', { placement: 'pathway', service: item.id, language }); }}>{c.treatments.ask} {item.title}<Arrow/></a></div></article>)}</div></div></Section>
 
       <Section id="why">
         <div className="mx-auto max-w-7xl">
@@ -355,11 +353,11 @@ export default function App() {
 
       <Section id="faq"><div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.7fr_1.3fr]"><div className="lg:sticky lg:top-28 lg:self-start"><Intro eyebrow={c.faq.eyebrow} title={c.faq.title}/><p className="mt-6 rounded-xl bg-[#DCEAF7] p-4 text-sm font-semibold text-[#234173]">{c.common.qualifier}</p></div><div className="divide-y divide-[#DCEAF7] border-y border-[#DCEAF7]">{c.faq.items.map(([q, a], i) => <details key={q} className="group" open={i === 0}><summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-bold text-[#234173]">{q}<span className="text-2xl font-normal group-open:rotate-45">+</span></summary><p className="max-w-2xl pb-6 pr-8 text-sm leading-7 text-[#64748B] md:text-base">{a}</p></details>)}</div></div></Section>
 
-      <section id="visit" className="scroll-mt-20 px-3 pb-3 md:px-5 md:pb-5"><div className="mx-auto max-w-[1600px] overflow-hidden rounded-2xl bg-[#234173] text-white"><div className="grid gap-8 p-6 md:p-10 lg:grid-cols-[1fr_.9fr] lg:p-14"><div><Intro eyebrow={c.visit.eyebrow} title={c.visit.title} body={c.visit.body} light/><div className="mt-8 flex flex-wrap gap-3"><BookingLink language={language}/><a href={waHref(language)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#234173]" onClick={() => track('whatsapp_click', { placement: 'visit', language })}><WhatsAppIcon/>{c.common.whatsapp}</a><a href="tel:+60397714550" className="flex min-h-12 items-center rounded-full border border-white/50 px-6 text-sm font-bold">{c.visit.call}</a></div></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1"><article className="rounded-xl bg-white p-5 text-[#1E293B]"><p className="text-xs font-bold uppercase tracking-widest text-[#538AC3]">{c.visit.addressLabel}</p><p className="mt-3 font-bold leading-6 text-[#234173]">{c.visit.address}</p><p className="mt-2 text-sm text-[#64748B]">{c.visit.landmark}</p><a href="https://www.google.com/maps/search/?api=1&query=G06%20%26%20G07%20VUE%20Residence%20Service%20Suite%20102%20Jalan%20Pahang%2053300%20Kuala%20Lumpur" target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-[#234173]">{c.visit.directions}<Arrow/></a></article>
+      <section id="visit" className="scroll-mt-20 px-3 pb-3 md:px-5 md:pb-5"><div className="mx-auto max-w-[1600px] overflow-hidden rounded-2xl bg-[#234173] text-white"><div className="grid gap-8 p-6 md:p-10 lg:grid-cols-[1fr_.9fr] lg:p-14"><div><Intro eyebrow={c.visit.eyebrow} title={c.visit.title} body={c.visit.body} light/><div className="mt-8 flex flex-wrap gap-3"><BookingLink language={language}/><a href={waHref(language)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#234173]" onClick={() => track('whatsapp_click', { placement: 'visit', language })}><WhatsAppIcon/>{c.common.whatsapp}</a><a href={'tel:' + clinic.primaryPhone} onClick={() => track('call_click', { placement: 'visit', language })} className="flex min-h-12 items-center rounded-full border border-white/50 px-6 text-sm font-bold">{c.visit.call}</a></div></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1"><article className="rounded-xl bg-white p-5 text-[#1E293B]"><p className="text-xs font-bold uppercase tracking-widest text-[#538AC3]">{c.visit.addressLabel}</p><p className="mt-3 font-bold leading-6 text-[#234173]">{clinic.address}</p><p className="mt-2 text-sm text-[#64748B]">{c.visit.landmark}</p><a href={clinic.mapsUrl} target="_blank" rel="noreferrer" onClick={() => track('directions_click', { placement: 'visit', language })} className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-[#234173]">{c.visit.directions}<Arrow/></a></article>
               <article className="rounded-xl bg-white/10 p-5">
                 <p className="text-xs font-bold uppercase tracking-widest text-[#DCEAF7]">{c.visit.phone}</p>
-                <a href="tel:+60397714550" className="mt-3 block text-lg font-bold">+60 3-9771 4550</a>
-                <a href="tel:+60178974751" className="block text-lg font-bold">+60 17-897 4751</a>
+                <a href={'tel:' + clinic.primaryPhone} onClick={() => track('call_click', { placement: 'contact_card', language })} className="mt-3 block text-lg font-bold">{clinic.primaryPhoneLabel}</a>
+                <a href={'tel:' + clinic.mobilePhone} onClick={() => track('call_click', { placement: 'contact_card', language })} className="block text-lg font-bold">{clinic.mobilePhoneLabel}</a>
                 <ClinicHours locale={language} />
               </article>
             </div>

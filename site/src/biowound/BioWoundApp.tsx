@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import logoDefault from '../../assets/logo-default-transparent.png';
 import hero640Avif from '../../assets/hero-care-640.avif';
 import hero1024Avif from '../../assets/hero-care-1024.avif';
@@ -15,7 +15,8 @@ import foot1536Webp from '../../assets/cellmax-care-1536.webp';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import ClinicHours from '../components/ClinicHours';
 import { ClinicArrivalPhotos, ClinicPhoto } from '../components/ClinicPhotos';
-import { bioWoundContent, clinic, type BioWoundLocale } from './content';
+import { bioWoundPaths, clinic } from '../clinic';
+import { bioWoundContent, woundCareSource, type BioWoundLocale } from './content';
 import {
   CONSENT_KEY,
   initialiseAnalytics,
@@ -23,16 +24,6 @@ import {
   track,
   type AnalyticsConsent,
 } from './analytics';
-
-const localeStorageKey = 'inocare-biowound-language';
-
-function getInitialLocale(): BioWoundLocale {
-  const queryLocale = new URLSearchParams(location.search).get('lang');
-  if (queryLocale === 'ms' || queryLocale === 'en') return queryLocale;
-  const saved = localStorage.getItem(localeStorageKey);
-  if (saved === 'ms' || saved === 'en') return saved;
-  return navigator.language.toLowerCase().startsWith('ms') ? 'ms' : 'en';
-}
 
 function whatsAppHref(locale: BioWoundLocale, homeCare = false) {
   const text = locale === 'ms'
@@ -103,7 +94,9 @@ function SectionIntro({ eyebrow, title, body, light = false }: { eyebrow: string
   );
 }
 
-function Nav({ locale, onLocaleChange }: { locale: BioWoundLocale; onLocaleChange: () => void }) {
+function Nav({ locale }: { locale: BioWoundLocale }) {
+  const nextLocale = locale === 'en' ? 'ms' : 'en';
+  const languagePath = bioWoundPaths[nextLocale];
   const [open, setOpen] = useState(false);
   const c = bioWoundContent[locale];
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -119,11 +112,16 @@ function Nav({ locale, onLocaleChange }: { locale: BioWoundLocale; onLocaleChang
     return () => removeEventListener('keydown', onKeyDown);
   }, [open]);
 
+  function switchLanguage(event: MouseEvent<HTMLAnchorElement>) {
+    event.currentTarget.href = languagePath + location.search + location.hash;
+    track('language_change', { locale: nextLocale });
+  }
+
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-50 border-b border-[#DCEAF7]/80 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-20 max-w-[1440px] items-center gap-4 px-4 sm:px-6">
-          <a href="/" className="flex min-h-11 min-w-0 items-center" aria-label="Klinik Inocare">
+          <a href={locale === 'ms' ? '/ms/' : '/'} className="flex min-h-11 min-w-0 items-center" aria-label="Klinik Inocare">
             <img src={logoDefault} width="2560" height="654" alt="Klinik Inocare" className="h-auto w-[clamp(9rem,20vw,11.5rem)]" />
           </a>
           <div className="ml-auto hidden items-center gap-1 lg:flex">
@@ -132,11 +130,11 @@ function Nav({ locale, onLocaleChange }: { locale: BioWoundLocale; onLocaleChang
                 <a key={href} href={href} className="flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-[#234173] hover:bg-[#F7F9FC]">{label}</a>
               ))}
             </nav>
-            <button type="button" onClick={onLocaleChange} className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#DCEAF7] px-3 text-sm font-bold text-[#234173]" aria-label={c.languageAria}>{c.languageLabel}</button>
+            <a href={languagePath} hrefLang={`${nextLocale}-MY`} onClick={switchLanguage} className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#DCEAF7] px-3 text-sm font-bold text-[#234173]" aria-label={c.languageAria}>{c.languageLabel}</a>
             <a href={whatsAppHref(locale)} target="_blank" rel="noreferrer" className="ml-1 flex min-h-11 items-center gap-2 rounded-full bg-[#234173] px-5 text-sm font-bold text-white" onClick={() => track('whatsapp_click', { placement: 'navigation', locale })}><WhatsAppIcon />{c.cta}</a>
           </div>
           <div className="ml-auto flex items-center gap-2 lg:hidden">
-            <button type="button" onClick={onLocaleChange} className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#DCEAF7] px-3 text-sm font-bold text-[#234173]" aria-label={c.languageAria}>{c.languageLabel}</button>
+            <a href={languagePath} hrefLang={`${nextLocale}-MY`} onClick={switchLanguage} className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#DCEAF7] px-3 text-sm font-bold text-[#234173]" aria-label={c.languageAria}>{c.languageLabel}</a>
             <button ref={triggerRef} type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="biowound-mobile-menu" aria-label={open ? c.navClose : c.navOpen} className="relative h-11 w-11 rounded-full border border-[#DCEAF7]">
               <span className={`absolute left-[11px] top-[14px] h-0.5 w-5 bg-[#234173] transition ${open ? 'translate-y-2 rotate-45' : ''}`} />
               <span className={`absolute left-[11px] top-[21px] h-0.5 w-5 bg-[#234173] ${open ? 'opacity-0' : ''}`} />
@@ -177,15 +175,9 @@ function ConsentBanner({ locale, consent, onChoice }: { locale: BioWoundLocale; 
   );
 }
 
-export default function BioWoundApp() {
-  const [locale, setLocale] = useState<BioWoundLocale>(getInitialLocale);
+export default function BioWoundApp({ locale }: { locale: BioWoundLocale }) {
   const [consent, setConsent] = useState<AnalyticsConsent>(null);
   const c = bioWoundContent[locale];
-
-  useEffect(() => {
-    document.documentElement.lang = locale === 'ms' ? 'ms-MY' : 'en-MY';
-    document.title = locale === 'ms' ? 'BioWound | Penjagaan Luka Klinik Inocare' : 'BioWound | Wound Care at Klinik Inocare';
-  }, [locale]);
 
   useEffect(() => {
     const saved = localStorage.getItem(CONSENT_KEY);
@@ -193,16 +185,6 @@ export default function BioWoundApp() {
     setConsent(initial);
     initialiseAnalytics(initial);
   }, []);
-
-  function changeLocale() {
-    const next = locale === 'en' ? 'ms' : 'en';
-    setLocale(next);
-    localStorage.setItem(localeStorageKey, next);
-    const url = new URL(location.href);
-    url.searchParams.set('lang', next);
-    history.replaceState(null, '', url);
-    track('language_change', { locale: next });
-  }
 
   function chooseConsent(choice: Exclude<AnalyticsConsent, null>) {
     setConsent(choice);
@@ -212,7 +194,7 @@ export default function BioWoundApp() {
   return (
     <div className="min-w-0 bg-white text-[#1E293B]">
       <a href="#main" className="fixed left-3 top-3 z-[100] -translate-y-24 rounded-full bg-white px-4 py-3 font-bold text-[#234173] shadow focus:translate-y-0">{c.skip}</a>
-      <Nav locale={locale} onLocaleChange={changeLocale} />
+      <Nav locale={locale} />
       <main id="main">
         <section className="px-3 pb-3 pt-[5.75rem] sm:px-5 sm:pb-5">
           <div className="mx-auto grid min-h-[calc(100vh-7rem)] min-h-[calc(100dvh-7rem)] max-w-[1600px] overflow-hidden rounded-[1.5rem] bg-[#F7F9FC] lg:grid-cols-[1.04fr_.96fr]">
@@ -220,14 +202,16 @@ export default function BioWoundApp() {
               <div className="max-w-3xl py-5 lg:py-10">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#538AC3]">{c.hero.eyebrow}</p>
                 <h1 className="mt-5 break-words text-[clamp(2.4rem,7.2vw,7.25rem)] font-bold leading-[0.88] tracking-[-0.065em] text-[#234173]">{c.hero.title}</h1>
+                <p className="mt-5 text-lg font-bold leading-snug text-[#234173] md:text-2xl">{c.hero.introduction}</p>
                 <p className="mt-7 max-w-2xl text-base font-medium leading-7 text-[#475569] md:text-xl md:leading-8">{c.hero.body}</p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <a href={whatsAppHref(locale)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-[#234173] px-6 text-sm font-bold text-white shadow-sm" onClick={() => track('whatsapp_click', { placement: 'hero', locale })}><WhatsAppIcon />{c.cta}</a>
-                  <a href={`tel:${clinic.primaryPhone}`} className="flex min-h-12 items-center gap-2 rounded-full border border-[#234173] bg-white px-6 text-sm font-bold text-[#234173]">{c.call}<Arrow /></a>
+                  <a href={`tel:${clinic.primaryPhone}`} onClick={() => track('call_click', { placement: 'hero', locale })} className="flex min-h-12 items-center gap-2 rounded-full border border-[#234173] bg-white px-6 text-sm font-bold text-[#234173]">{c.call}<Arrow /></a>
                 </div>
+                <p className="mt-4 text-sm leading-6 text-[#475569]">{c.hero.location}</p>
               </div>
               <div className="mt-10 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-[#DCEAF7] bg-white p-5"><p className="text-sm font-bold text-[#234173]">{c.hero.note}</p><p className="mt-2 text-xs leading-5 text-[#64748B]">{c.hero.location}</p></div>
+                <div className="rounded-2xl border border-[#DCEAF7] bg-white p-5"><p className="text-sm font-bold text-[#234173]">{c.hero.note}</p></div>
                 <div className="rounded-2xl bg-[#234173] p-5 text-white sm:text-right"><p className="text-sm font-bold">{c.hero.promise}</p><p className="mt-2 text-xs text-white/70">Klinik Inocare · Kuala Lumpur</p></div>
               </div>
             </div>
@@ -362,13 +346,13 @@ export default function BioWoundApp() {
         <section id="visit" className="scroll-mt-24 px-3 pb-3 pt-16 sm:px-5 sm:pb-5 md:pt-24">
           <div className="mx-auto max-w-[1600px] overflow-hidden rounded-3xl bg-[#234173] text-white">
             <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[1fr_.9fr] lg:p-14">
-              <div><SectionIntro eyebrow={c.visit.eyebrow} title={c.visit.title} body={c.visit.body} light /><div className="mt-8 flex flex-wrap gap-3"><a href={whatsAppHref(locale)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#234173]" onClick={() => track('whatsapp_click', { placement: 'visit', locale })}><WhatsAppIcon />{c.cta}</a><a href={`tel:${clinic.primaryPhone}`} className="flex min-h-12 items-center rounded-full border border-white/50 px-6 text-sm font-bold">{c.call}</a></div></div>
+              <div><SectionIntro eyebrow={c.visit.eyebrow} title={c.visit.title} body={c.visit.body} light /><div className="mt-8 flex flex-wrap gap-3"><a href={whatsAppHref(locale)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#234173]" onClick={() => track('whatsapp_click', { placement: 'visit', locale })}><WhatsAppIcon />{c.cta}</a><a href={`tel:${clinic.primaryPhone}`} onClick={() => track('call_click', { placement: 'visit', locale })} className="flex min-h-12 items-center rounded-full border border-white/50 px-6 text-sm font-bold">{c.call}</a></div></div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                <article className="rounded-2xl bg-white p-6 text-[#1E293B]"><p className="text-xs font-bold uppercase tracking-widest text-[#538AC3]">{c.visit.addressLabel}</p><p className="mt-4 font-bold leading-6 text-[#234173]">{clinic.address}</p><p className="mt-2 text-sm text-[#64748B]">{c.visit.landmark}</p><a href={clinic.mapsUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-[#234173]">{c.visit.directions}<Arrow /></a></article>
+                <article className="rounded-2xl bg-white p-6 text-[#1E293B]"><p className="text-xs font-bold uppercase tracking-widest text-[#538AC3]">{c.visit.addressLabel}</p><p className="mt-4 font-bold leading-6 text-[#234173]">{clinic.address}</p><p className="mt-2 text-sm text-[#64748B]">{c.visit.landmark}</p><a href={clinic.mapsUrl} target="_blank" rel="noreferrer" onClick={() => track('directions_click', { placement: 'visit', locale })} className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-[#234173]">{c.visit.directions}<Arrow /></a></article>
                 <article className="rounded-2xl bg-white/10 p-6">
                   <p className="text-xs font-bold uppercase tracking-widest text-[#DCEAF7]">{c.visit.phoneLabel}</p>
-                  <a href={`tel:${clinic.primaryPhone}`} className="mt-4 block text-lg font-bold">{clinic.primaryPhoneLabel}</a>
-                  <a href={`tel:${clinic.mobilePhone}`} className="mt-1 block text-lg font-bold">{clinic.mobilePhoneLabel}</a>
+                  <a href={`tel:${clinic.primaryPhone}`} onClick={() => track('call_click', { placement: 'contact_card', locale })} className="mt-4 block text-lg font-bold">{clinic.primaryPhoneLabel}</a>
+                  <a href={`tel:${clinic.mobilePhone}`} onClick={() => track('call_click', { placement: 'contact_card', locale })} className="mt-1 block text-lg font-bold">{clinic.mobilePhoneLabel}</a>
                   <ClinicHours locale={locale} />
                 </article>
               </div>
@@ -377,7 +361,7 @@ export default function BioWoundApp() {
             <footer className="bg-white px-6 py-9 text-[#234173] sm:px-10 lg:px-14">
               <div className="grid gap-8 md:grid-cols-[1fr_auto]">
                 <div><img src={logoDefault} width="2560" height="654" alt="Klinik Inocare" className="h-auto w-44" /><p className="mt-4 max-w-lg text-sm leading-6 text-[#64748B]">{c.footer.summary}</p></div>
-                <div className="flex flex-col items-start"><a href={locale === 'ms' ? '/ms/' : '/'} className="flex min-h-11 items-center text-sm font-semibold">{c.footer.mainSite}</a><a href={clinic.woundCareSource} target="_blank" rel="noreferrer" className="flex min-h-11 max-w-md items-center text-left text-sm font-semibold">{c.footer.source}</a><button type="button" onClick={() => setConsent(null)} className="min-h-11 text-sm font-semibold">{locale === 'ms' ? 'Tetapan privasi' : 'Privacy settings'}</button></div>
+                <div className="flex flex-col items-start"><a href={locale === 'ms' ? '/ms/' : '/'} className="flex min-h-11 items-center text-sm font-semibold">{c.footer.mainSite}</a><a href={woundCareSource} target="_blank" rel="noreferrer" className="flex min-h-11 max-w-md items-center text-left text-sm font-semibold">{c.footer.source}</a><button type="button" onClick={() => setConsent(null)} className="min-h-11 text-sm font-semibold">{locale === 'ms' ? 'Tetapan privasi' : 'Privacy settings'}</button></div>
               </div>
               <div className="mt-8 border-t border-[#DCEAF7] pt-6 text-xs leading-5 text-[#64748B]"><p>{c.footer.medical}</p><p className="mt-2">© {new Date().getFullYear()} {c.footer.rights}</p></div>
             </footer>

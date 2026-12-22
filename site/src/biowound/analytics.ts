@@ -44,6 +44,7 @@ export function setAnalyticsConsent(value: Exclude<AnalyticsConsent, null>) {
 }
 
 export function track(event: string, params: Record<string, string | number | boolean | BioWoundLocale>) {
+  if (localStorage.getItem(CONSENT_KEY) !== 'granted') return;
   window.gtag?.('event', event, { page: 'biowound', ...params });
 }
 

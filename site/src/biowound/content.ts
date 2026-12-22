@@ -22,17 +22,7 @@ const woundPhotoCredits = {
   },
 };
 
-export const clinic = {
-  whatsappNumber: '60178974751',
-  primaryPhone: '+60397714550',
-  mobilePhone: '+60178974751',
-  primaryPhoneLabel: '+60 3-9771 4550',
-  mobilePhoneLabel: '+60 17-897 4751',
-  address: 'G06 & G07, VUE Residence Service Suite 102, Jalan Pahang, 53300 Kuala Lumpur',
-  mapsUrl:
-    'https://www.google.com/maps/search/?api=1&query=G06%20%26%20G07%20VUE%20Residence%20Service%20Suite%20102%20Jalan%20Pahang%2053300%20Kuala%20Lumpur',
-  woundCareSource: 'https://www.moh.gov.my/moh/resources/Penerbitan/Garis%20Panduan/Garis%20Panduan%20Umum%28KKM%29/Wound_Care_Manual.pdf',
-} as const;
+export const woundCareSource = 'https://www.moh.gov.my/moh/resources/Penerbitan/Garis%20Panduan/Garis%20Panduan%20Umum%28KKM%29/Wound_Care_Manual.pdf';
 
 export const bioWoundContent = {
   en: {
@@ -52,10 +42,11 @@ export const bioWoundContent = {
     call: 'Call clinic',
     hero: {
       eyebrow: 'BioWound · Wound care by Klinik Inocare',
-      title: 'A wound that lingers deserves a closer look.',
+      title: 'Wound Care in Kuala Lumpur',
+      introduction: 'A wound that lingers deserves a closer look.',
       body: 'Structured wound assessment, an individual care plan and clear follow-up—at our Kuala Lumpur clinic or, where suitable and available, at home.',
       note: 'Suitability and treatment depend on clinical assessment.',
-      location: 'Opposite HKL main entrance',
+      location: 'Jalan Pahang, opposite Hospital Kuala Lumpur',
       promise: 'Trusted Care. Inspired Innovation.',
     },
     reassurance: [
@@ -162,7 +153,7 @@ export const bioWoundContent = {
       title: 'Begin with a conversation',
       body: 'Message or call our team to ask about a wound assessment.',
       addressLabel: 'Clinic address',
-      landmark: 'Opposite HKL main entrance',
+      landmark: 'Opposite the main entrance of Hospital Kuala Lumpur',
       directions: 'Open directions',
       phoneLabel: 'Contact',
     },
@@ -191,10 +182,11 @@ export const bioWoundContent = {
     call: 'Hubungi klinik',
     hero: {
       eyebrow: 'BioWound · Penjagaan luka oleh Klinik Inocare',
-      title: 'Luka lambat sembuh perlu dinilai dengan teliti.',
+      title: 'Rawatan Luka di Kuala Lumpur',
+      introduction: 'Luka lambat sembuh perlu dinilai dengan teliti.',
       body: 'Penilaian luka yang teratur, pelan penjagaan individu dan susulan yang jelas—di klinik kami di Kuala Lumpur atau, jika sesuai dan tersedia, di rumah.',
       note: 'Kesesuaian dan rawatan bergantung pada penilaian klinikal.',
-      location: 'Bertentangan pintu masuk utama HKL',
+      location: 'Jalan Pahang, bertentangan Hospital Kuala Lumpur',
       promise: 'Trusted Care. Inspired Innovation.',
     },
     reassurance: [
@@ -301,7 +293,7 @@ export const bioWoundContent = {
       title: 'Mulakan dengan perbualan',
       body: 'WhatsApp atau hubungi pasukan kami untuk bertanya tentang penilaian luka.',
       addressLabel: 'Alamat klinik',
-      landmark: 'Bertentangan pintu masuk utama HKL',
+      landmark: 'Bertentangan pintu masuk utama Hospital Kuala Lumpur',
       directions: 'Buka pandu arah',
       phoneLabel: 'Hubungi',
     },

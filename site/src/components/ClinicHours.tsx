@@ -1,5 +1,14 @@
-const weekdayHours = '9:00 AM – 6:00 PM';
-const saturdayHours = '10:00 AM – 3:00 PM';
+import { clinic } from '../clinic';
+
+function formatTime(time: string) {
+  const [hour, minutes] = time.split(':');
+  const hourNumber = Number(hour);
+  return `${hourNumber % 12 || 12}:${minutes} ${hourNumber < 12 ? 'AM' : 'PM'}`;
+}
+
+const [weekdayHours, saturdayHours] = clinic.regularHours.map(
+  ({ opens, closes }) => `${formatTime(opens)} – ${formatTime(closes)}`,
+);
 
 const openingHours = {
   en: {
