@@ -32,6 +32,9 @@ try {
     }
 
     const { markup, structuredData } = renderPage(language, isBioWound);
+    if (markup.includes('file://')) {
+      throw new Error(`Local file URL in prerendered ${file}`);
+    }
     const json = JSON.stringify(structuredData).replaceAll('<', '\\u003c');
     const output = html
       .replace('<div id="root"></div>', () => `<div id="root">${markup}</div>`)

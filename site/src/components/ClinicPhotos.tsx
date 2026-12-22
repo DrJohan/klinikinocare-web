@@ -40,10 +40,18 @@ const arrivalPhotos = ['street-view', 'front-entrance', 'entrance'] as const;
 const frontOfClinicPhotos = ['reception', 'waiting-area'] as const;
 const clinicalRoomPhotos = ['consultation-room', 'treatment-room', 'ultrasound-room'] as const;
 
+// Vite resolves these to the same public URLs in the browser and during prerendering.
+const photoUrls = import.meta.glob<string>('../../assets/clinic-photos/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
 export function ClinicPhoto({ name, locale, sizes }: { name: ClinicPhotoName; locale: Locale; sizes: string }) {
   const [caption, alt] = clinicPhotos[name][locale];
-  const small = new URL(`../../assets/clinic-photos/${name}-560.webp`, import.meta.url).href;
-  const large = new URL(`../../assets/clinic-photos/${name}-1120.webp`, import.meta.url).href;
+  const small = photoUrls[`../../assets/clinic-photos/${name}-560.webp`];
+  const large = photoUrls[`../../assets/clinic-photos/${name}-1120.webp`];
+  if (!small || !large) throw new Error(`Missing clinic photo size for ${name}`);
 
   return (
     <figure className="min-w-0 overflow-hidden rounded-2xl bg-white text-[#234173] ring-1 ring-inset ring-[#DCEAF7]">
