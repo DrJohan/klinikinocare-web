@@ -18,12 +18,11 @@ import { ClinicArrivalPhotos, ClinicPhoto } from '../components/ClinicPhotos';
 import { bioWoundPaths, clinic } from '../clinic';
 import { bioWoundContent, woundCareSource, type BioWoundLocale } from './content';
 import {
-  CONSENT_KEY,
   initialiseAnalytics,
   setAnalyticsConsent,
   track,
   type AnalyticsConsent,
-} from './analytics';
+} from '../analytics';
 
 function whatsAppHref(locale: BioWoundLocale, homeCare = false) {
   const text = locale === 'ms'
@@ -114,7 +113,7 @@ function Nav({ locale }: { locale: BioWoundLocale }) {
 
   function switchLanguage(event: MouseEvent<HTMLAnchorElement>) {
     event.currentTarget.href = languagePath + location.search + location.hash;
-    track('language_change', { locale: nextLocale });
+    track('language_switch', { language: nextLocale });
   }
 
   return (
@@ -131,7 +130,7 @@ function Nav({ locale }: { locale: BioWoundLocale }) {
               ))}
             </nav>
             <a href={languagePath} hrefLang={`${nextLocale}-MY`} onClick={switchLanguage} className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#DCEAF7] px-3 text-sm font-bold text-[#234173]" aria-label={c.languageAria}>{c.languageLabel}</a>
-            <a href={whatsAppHref(locale)} target="_blank" rel="noreferrer" className="ml-1 flex min-h-11 items-center gap-2 rounded-full bg-[#234173] px-5 text-sm font-bold text-white" onClick={() => track('whatsapp_click', { placement: 'navigation', locale })}><WhatsAppIcon />{c.cta}</a>
+            <a href={whatsAppHref(locale)} target="_blank" rel="noreferrer" className="ml-1 flex min-h-11 items-center gap-2 rounded-full bg-[#234173] px-5 text-sm font-bold text-white" onClick={() => track('whatsapp_click', { placement: 'navigation', language: locale })}><WhatsAppIcon />{c.cta}</a>
           </div>
           <div className="ml-auto flex items-center gap-2 lg:hidden">
             <a href={languagePath} hrefLang={`${nextLocale}-MY`} onClick={switchLanguage} className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#DCEAF7] px-3 text-sm font-bold text-[#234173]" aria-label={c.languageAria}>{c.languageLabel}</a>
@@ -151,7 +150,7 @@ function Nav({ locale }: { locale: BioWoundLocale }) {
               <a key={href} href={href} onClick={() => setOpen(false)} className="flex min-h-14 items-center border-b border-[#DCEAF7] text-xl font-bold text-[#234173]">{label}</a>
             ))}
           </nav>
-          <a href={whatsAppHref(locale)} target="_blank" rel="noreferrer" className="mt-8 flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#234173] px-5 text-center text-sm font-bold text-white" onClick={() => { setOpen(false); track('whatsapp_click', { placement: 'mobile_navigation', locale }); }}><WhatsAppIcon />{c.cta}</a>
+          <a href={whatsAppHref(locale)} target="_blank" rel="noreferrer" className="mt-8 flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#234173] px-5 text-center text-sm font-bold text-white" onClick={() => { setOpen(false); track('whatsapp_click', { placement: 'mobile_navigation', language: locale }); }}><WhatsAppIcon />{c.cta}</a>
         </aside>
       </div>
     </>
@@ -180,10 +179,7 @@ export default function BioWoundApp({ locale }: { locale: BioWoundLocale }) {
   const c = bioWoundContent[locale];
 
   useEffect(() => {
-    const saved = localStorage.getItem(CONSENT_KEY);
-    const initial = saved === 'granted' || saved === 'denied' ? saved : null;
-    setConsent(initial);
-    initialiseAnalytics(initial);
+    setConsent(initialiseAnalytics());
   }, []);
 
   function chooseConsent(choice: Exclude<AnalyticsConsent, null>) {
@@ -205,8 +201,8 @@ export default function BioWoundApp({ locale }: { locale: BioWoundLocale }) {
                 <p className="mt-5 text-lg font-bold leading-snug text-[#234173] md:text-2xl">{c.hero.introduction}</p>
                 <p className="mt-7 max-w-2xl text-base font-medium leading-7 text-[#475569] md:text-xl md:leading-8">{c.hero.body}</p>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <a href={whatsAppHref(locale)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-[#234173] px-6 text-sm font-bold text-white shadow-sm" onClick={() => track('whatsapp_click', { placement: 'hero', locale })}><WhatsAppIcon />{c.cta}</a>
-                  <a href={`tel:${clinic.primaryPhone}`} onClick={() => track('call_click', { placement: 'hero', locale })} className="flex min-h-12 items-center gap-2 rounded-full border border-[#234173] bg-white px-6 text-sm font-bold text-[#234173]">{c.call}<Arrow /></a>
+                  <a href={whatsAppHref(locale)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-[#234173] px-6 text-sm font-bold text-white shadow-sm" onClick={() => track('whatsapp_click', { placement: 'hero', language: locale })}><WhatsAppIcon />{c.cta}</a>
+                  <a href={`tel:${clinic.primaryPhone}`} onClick={() => track('call_click', { placement: 'hero', language: locale })} className="flex min-h-12 items-center gap-2 rounded-full border border-[#234173] bg-white px-6 text-sm font-bold text-[#234173]">{c.call}<Arrow /></a>
                 </div>
                 <p className="mt-4 text-sm leading-6 text-[#475569]">{c.hero.location}</p>
               </div>
@@ -324,7 +320,7 @@ export default function BioWoundApp({ locale }: { locale: BioWoundLocale }) {
               <ul className="mt-8 space-y-3">
                 {c.homeCare.points.map((point) => <li key={point} className="flex items-start gap-3 text-sm font-semibold leading-6 text-[#234173]"><span className="mt-0.5 text-[#538AC3]"><CheckIcon /></span>{point}</li>)}
               </ul>
-              <a href={whatsAppHref(locale, true)} target="_blank" rel="noreferrer" className="mt-8 flex min-h-12 w-fit max-w-full items-center gap-2 rounded-full bg-[#234173] px-6 text-sm font-bold text-white" onClick={() => track('whatsapp_click', { placement: 'home_care', locale })}><WhatsAppIcon />{c.homeCare.button}</a>
+              <a href={whatsAppHref(locale, true)} target="_blank" rel="noreferrer" className="mt-8 flex min-h-12 w-fit max-w-full items-center gap-2 rounded-full bg-[#234173] px-6 text-sm font-bold text-white" onClick={() => track('whatsapp_click', { placement: 'home_care', language: locale })}><WhatsAppIcon />{c.homeCare.button}</a>
             </div>
           </div>
         </Section>
@@ -346,13 +342,13 @@ export default function BioWoundApp({ locale }: { locale: BioWoundLocale }) {
         <section id="visit" className="scroll-mt-24 px-3 pb-3 pt-16 sm:px-5 sm:pb-5 md:pt-24">
           <div className="mx-auto max-w-[1600px] overflow-hidden rounded-3xl bg-[#234173] text-white">
             <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[1fr_.9fr] lg:p-14">
-              <div><SectionIntro eyebrow={c.visit.eyebrow} title={c.visit.title} body={c.visit.body} light /><div className="mt-8 flex flex-wrap gap-3"><a href={whatsAppHref(locale)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#234173]" onClick={() => track('whatsapp_click', { placement: 'visit', locale })}><WhatsAppIcon />{c.cta}</a><a href={`tel:${clinic.primaryPhone}`} onClick={() => track('call_click', { placement: 'visit', locale })} className="flex min-h-12 items-center rounded-full border border-white/50 px-6 text-sm font-bold">{c.call}</a></div></div>
+              <div><SectionIntro eyebrow={c.visit.eyebrow} title={c.visit.title} body={c.visit.body} light /><div className="mt-8 flex flex-wrap gap-3"><a href={whatsAppHref(locale)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#234173]" onClick={() => track('whatsapp_click', { placement: 'visit', language: locale })}><WhatsAppIcon />{c.cta}</a><a href={`tel:${clinic.primaryPhone}`} onClick={() => track('call_click', { placement: 'visit', language: locale })} className="flex min-h-12 items-center rounded-full border border-white/50 px-6 text-sm font-bold">{c.call}</a></div></div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                <article className="rounded-2xl bg-white p-6 text-[#1E293B]"><p className="text-xs font-bold uppercase tracking-widest text-[#538AC3]">{c.visit.addressLabel}</p><p className="mt-4 font-bold leading-6 text-[#234173]">{clinic.address}</p><p className="mt-2 text-sm text-[#64748B]">{c.visit.landmark}</p><a href={clinic.mapsUrl} target="_blank" rel="noreferrer" onClick={() => track('directions_click', { placement: 'visit', locale })} className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-[#234173]">{c.visit.directions}<Arrow /></a></article>
+                <article className="rounded-2xl bg-white p-6 text-[#1E293B]"><p className="text-xs font-bold uppercase tracking-widest text-[#538AC3]">{c.visit.addressLabel}</p><p className="mt-4 font-bold leading-6 text-[#234173]">{clinic.address}</p><p className="mt-2 text-sm text-[#64748B]">{c.visit.landmark}</p><a href={clinic.mapsUrl} target="_blank" rel="noreferrer" onClick={() => track('directions_click', { placement: 'visit', language: locale })} className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-[#234173]">{c.visit.directions}<Arrow /></a></article>
                 <article className="rounded-2xl bg-white/10 p-6">
                   <p className="text-xs font-bold uppercase tracking-widest text-[#DCEAF7]">{c.visit.phoneLabel}</p>
-                  <a href={`tel:${clinic.primaryPhone}`} onClick={() => track('call_click', { placement: 'contact_card', locale })} className="mt-4 block text-lg font-bold">{clinic.primaryPhoneLabel}</a>
-                  <a href={`tel:${clinic.mobilePhone}`} onClick={() => track('call_click', { placement: 'contact_card', locale })} className="mt-1 block text-lg font-bold">{clinic.mobilePhoneLabel}</a>
+                  <a href={`tel:${clinic.primaryPhone}`} onClick={() => track('call_click', { placement: 'contact_card', language: locale })} className="mt-4 block text-lg font-bold">{clinic.primaryPhoneLabel}</a>
+                  <a href={`tel:${clinic.mobilePhone}`} onClick={() => track('call_click', { placement: 'contact_card', language: locale })} className="mt-1 block text-lg font-bold">{clinic.mobilePhoneLabel}</a>
                   <ClinicHours locale={locale} />
                 </article>
               </div>
@@ -369,7 +365,7 @@ export default function BioWoundApp({ locale }: { locale: BioWoundLocale }) {
         </section>
       </main>
 
-      <a href={whatsAppHref(locale)} target="_blank" rel="noreferrer" aria-label={c.cta} className="fixed bottom-4 right-4 z-40 flex min-h-12 items-center gap-2 rounded-full bg-[#234173] px-4 text-sm font-bold text-white shadow-xl ring-2 ring-white sm:px-5" onClick={() => track('whatsapp_click', { placement: 'floating', locale })}><WhatsAppIcon /><span className="hidden sm:inline">{c.cta}</span></a>
+      <a href={whatsAppHref(locale)} target="_blank" rel="noreferrer" aria-label={c.cta} className="fixed bottom-4 right-4 z-40 flex min-h-12 items-center gap-2 rounded-full bg-[#234173] px-4 text-sm font-bold text-white shadow-xl ring-2 ring-white sm:px-5" onClick={() => track('whatsapp_click', { placement: 'floating', language: locale })}><WhatsAppIcon /><span className="hidden sm:inline">{c.cta}</span></a>
       <ConsentBanner locale={locale} consent={consent} onChoice={chooseConsent} />
     </div>
   );

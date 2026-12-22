@@ -27,24 +27,13 @@ import { ClinicArrivalPhotos, ClinicInteriorPhotos } from './components/ClinicPh
 import ClinicReasonIcon from './components/ClinicReasonIcon';
 import { waHref, type Locale } from './clinicContact';
 import { bookingPageHref, bookingUrl } from './booking/config';
+import { initialiseAnalytics, setAnalyticsConsent, track, type AnalyticsConsent as Consent } from './analytics';
 import { bioWoundPaths, clinic } from './clinic';
 
 type ServiceId = 'wound' | 'knee' | 'hair';
-type Consent = 'granted' | 'denied' | null;
-
-declare global {
-  interface Window {
-    dataLayer?: unknown[];
-    gtag?: (...args: unknown[]) => void;
-  }
-}
-
 const presentations = presentationRegistry.presentations
   .filter((item) => item.enabled !== false)
   .map((item) => ({ ...item, href: `/${item.path.replace(/^\/+|\/+$/g, '')}/` }));
-
-const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID?.trim();
-const CONSENT_KEY = 'inocare-analytics-consent';
 
 const content = {
   en: {
@@ -175,29 +164,6 @@ const content = {
 
 const langHref = (target: Locale) => '/' + target + '/';
 
-function ensureGtag() {
-  window.dataLayer ??= [];
-  window.gtag ??= (...args: unknown[]) => window.dataLayer?.push(args);
-}
-
-function loadAnalytics() {
-  if (!GA_ID) return;
-  ensureGtag();
-  if (!document.querySelector(`script[data-ga-id="${GA_ID}"]`)) {
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`;
-    script.dataset.gaId = GA_ID;
-    document.head.appendChild(script);
-    window.gtag?.('js', new Date());
-    window.gtag?.('config', GA_ID);
-  }
-}
-
-function track(name: string, params: Record<string, string | number> = {}) {
-  if (localStorage.getItem(CONSENT_KEY) === 'granted') window.gtag?.('event', name, params);
-}
-
 function switchLanguage(event: MouseEvent<HTMLAnchorElement>, target: Locale) {
   event.currentTarget.href = langHref(target) + location.hash;
   track('language_switch', { language: target });
@@ -207,7 +173,7 @@ function BookingLink({ language }: { language: Locale }) {
   if (!bookingUrl) return null;
 
   return (
-    <a href={bookingPageHref(language)} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#DCEAF7] px-6 text-sm font-bold text-[#234173] hover:bg-white">
+    <a href={bookingPageHref(language)} onClick={() => track('booking_click', { language })} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#DCEAF7] px-6 text-sm font-bold text-[#234173] hover:bg-white">
       {content[language].common.booking}<Arrow />
     </a>
   );
@@ -242,7 +208,7 @@ function Nav({ language }: { language: Locale }) {
   return <>
     <nav className="fixed inset-x-0 top-0 z-50 border-b border-[#DCEAF7]/70 bg-white/90 px-4 py-2 backdrop-blur-xl md:px-6" aria-label={c.a11y.navigation}><div className="mx-auto flex max-w-[1600px] items-center justify-between">
       <a href="#home" className="rounded focus-visible:ring-2 focus-visible:ring-[#538AC3]" aria-label={c.a11y.home}><img src={logoDefault} width="2560" height="654" alt="Klinik Inocare" className="h-auto w-40 md:w-48"/></a>
-      <div className="hidden items-center gap-3 md:flex lg:gap-5"><a href={bioWoundPaths[language]} className="flex min-h-11 items-center rounded-full bg-[#DCEAF7] px-4 text-sm font-bold text-[#234173]">{c.nav.biowound}</a><a href="#treatments" className="hidden py-3 text-sm font-semibold text-[#234173] xl:block">{c.nav.treatments}</a><a href="#why" className="hidden py-3 text-sm font-semibold text-[#234173] lg:block">{c.nav.why}</a><a href="#visit" className="hidden py-3 text-sm font-semibold text-[#234173] lg:block">{c.nav.visit}</a>
+      <div className="hidden items-center gap-3 md:flex lg:gap-5"><a href={bioWoundPaths[language]} onClick={() => track('biowound_click', { language, placement: 'navigation' })} className="flex min-h-11 items-center rounded-full bg-[#DCEAF7] px-4 text-sm font-bold text-[#234173]">{c.nav.biowound}</a><a href="#treatments" className="hidden py-3 text-sm font-semibold text-[#234173] xl:block">{c.nav.treatments}</a><a href="#why" className="hidden py-3 text-sm font-semibold text-[#234173] lg:block">{c.nav.why}</a><a href="#visit" className="hidden py-3 text-sm font-semibold text-[#234173] lg:block">{c.nav.visit}</a>
         <div ref={trainingRef} className="relative"><button type="button" className="min-h-11 text-sm font-semibold text-[#234173]" aria-expanded={training} onClick={() => setTraining(!training)}>{c.nav.training} ⌄</button><div className={`absolute right-0 top-full w-72 rounded-2xl border border-[#DCEAF7] bg-white p-2 shadow-2xl ${training ? 'block' : 'hidden'}`}>{presentations.map((p) => <a key={p.id} href={p.href} className="block rounded-xl px-3 py-3 hover:bg-[#F7F9FC]"><b className="block text-sm text-[#234173]">{p.title}</b><span className="mt-1 block text-xs text-[#64748B]">{p.description}</span></a>)}</div></div>
         <a href={langHref(targetLanguage)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#DCEAF7] px-3 text-sm font-bold text-[#234173]" aria-label={c.switchAria} onClick={(event) => switchLanguage(event, targetLanguage)}>{c.switchLabel}</a>
         <a href={waHref(language)} target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-2 rounded-full bg-[#234173] px-5 text-sm font-bold text-white" onClick={() => track('whatsapp_click', { placement: 'navigation', language })}><WhatsAppIcon/>{c.common.whatsapp}</a>
@@ -250,7 +216,7 @@ function Nav({ language }: { language: Locale }) {
       <button type="button" className="relative h-11 w-11 md:hidden" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? c.nav.close : c.nav.open} onClick={() => setOpen(!open)}><span className={`absolute left-2.5 top-4 h-0.5 w-6 bg-[#234173] transition ${open ? 'translate-y-1.5 rotate-45' : ''}`}/><span className={`absolute left-2.5 top-[21px] h-0.5 w-6 bg-[#234173] ${open ? 'opacity-0' : ''}`}/><span className={`absolute left-2.5 top-[27px] h-0.5 w-6 bg-[#234173] transition ${open ? '-translate-y-1.5 -rotate-45' : ''}`}/></button>
     </div></nav>
     <div className={`fixed inset-0 z-40 overflow-hidden md:hidden ${open ? 'pointer-events-auto' : 'pointer-events-none'}`} aria-hidden={!open}><button type="button" aria-label={c.nav.close} className={`absolute inset-0 bg-[#1E293B]/30 ${open ? 'opacity-100' : 'opacity-0'}`} onClick={() => setOpen(false)}/><aside id="mobile-menu" className={`absolute right-0 h-full w-[88%] max-w-sm overflow-y-auto bg-white px-7 pb-8 pt-24 shadow-2xl transition-transform duration-500 ${open ? 'translate-x-0' : 'translate-x-full'}`}>
-      {links.map(([label, href]) => <a key={href} href={href} className="block border-b border-[#DCEAF7] py-3 text-2xl font-bold text-[#234173]" onClick={() => setOpen(false)}>{label}</a>)}<p className="mb-2 mt-6 text-xs font-bold uppercase tracking-widest text-[#64748B]">{c.nav.training}</p>{presentations.map((p) => <a key={p.id} href={p.href} className="mb-2 flex min-h-11 items-center justify-between rounded-xl bg-[#F7F9FC] px-4 text-sm font-bold text-[#234173]">{p.title}<span>↗</span></a>)}<div className="mt-6 flex gap-2"><a href={langHref(targetLanguage)} className="flex min-h-11 min-w-14 items-center justify-center rounded-full border border-[#234173] font-bold text-[#234173]" onClick={(event) => { setOpen(false); switchLanguage(event, targetLanguage); }}>{c.switchLabel}</a><a href={waHref(language)} target="_blank" rel="noreferrer" className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#234173] text-sm font-bold text-white" onClick={() => track('whatsapp_click', { placement: 'mobile_navigation', language })}><WhatsAppIcon/>{c.common.whatsapp}</a></div>
+      {links.map(([label, href]) => <a key={href} href={href} className="block border-b border-[#DCEAF7] py-3 text-2xl font-bold text-[#234173]" onClick={() => { setOpen(false); if (href === bioWoundPaths[language]) track('biowound_click', { language, placement: 'mobile_navigation' }); }}>{label}</a>)}<p className="mb-2 mt-6 text-xs font-bold uppercase tracking-widest text-[#64748B]">{c.nav.training}</p>{presentations.map((p) => <a key={p.id} href={p.href} className="mb-2 flex min-h-11 items-center justify-between rounded-xl bg-[#F7F9FC] px-4 text-sm font-bold text-[#234173]">{p.title}<span>↗</span></a>)}<div className="mt-6 flex gap-2"><a href={langHref(targetLanguage)} className="flex min-h-11 min-w-14 items-center justify-center rounded-full border border-[#234173] font-bold text-[#234173]" onClick={(event) => { setOpen(false); switchLanguage(event, targetLanguage); }}>{c.switchLabel}</a><a href={waHref(language)} target="_blank" rel="noreferrer" className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#234173] text-sm font-bold text-white" onClick={() => track('whatsapp_click', { placement: 'mobile_navigation', language })}><WhatsAppIcon/>{c.common.whatsapp}</a></div>
     </aside></div>
   </>;
 }
@@ -272,17 +238,16 @@ export default function App({ language }: { language: Locale }) {
   const privacyRef = useRef<HTMLDialogElement>(null);
   const depths = useRef(new Set<number>());
   useEffect(() => {
-    const saved = localStorage.getItem(CONSENT_KEY);
-    const initial = saved === 'granted' || saved === 'denied' ? saved : null;
-    setConsent(initial); ensureGtag();
-    window.gtag?.('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
-    if (initial === 'granted') { window.gtag?.('consent', 'update', { analytics_storage: 'granted' }); loadAnalytics(); }
-  }, [language]);
+    setConsent(initialiseAnalytics());
+  }, []);
   useEffect(() => {
     const onScroll = () => { const total = document.documentElement.scrollHeight - innerHeight; if (!total) return; const value = scrollY / total * 100; [50, 90].forEach((n) => { if (value >= n && !depths.current.has(n)) { depths.current.add(n); track('scroll_depth', { percent: n, language }); } }); };
     addEventListener('scroll', onScroll, { passive: true }); return () => removeEventListener('scroll', onScroll);
   }, [language]);
-  const choose = (value: Exclude<Consent, null>) => { ensureGtag(); localStorage.setItem(CONSENT_KEY, value); setConsent(value); window.gtag?.('consent', 'update', { analytics_storage: value }); if (value === 'granted') loadAnalytics(); };
+  const choose = (value: Exclude<Consent, null>) => {
+    setConsent(value);
+    setAnalyticsConsent(value);
+  };
   const privacy = () => privacyRef.current?.showModal();
   return <div className="bg-white text-[#1E293B]">
     <a href="#main" className="fixed left-3 top-3 z-[100] -translate-y-24 rounded-full bg-white px-4 py-3 font-bold text-[#234173] shadow focus:translate-y-0">{c.a11y.skip}</a><Nav language={language}/>
@@ -295,7 +260,7 @@ export default function App({ language }: { language: Locale }) {
 
       <Section id="cellmax"><div className="mx-auto grid min-w-0 max-w-7xl gap-5 lg:grid-cols-[.92fr_1.08fr]"><div className="flex min-w-0 flex-col justify-between rounded-2xl bg-[#F7F9FC] p-6 md:p-10"><div className="min-w-0"><p className="mb-4 text-xs font-bold uppercase tracking-[.18em] text-[#538AC3]">{c.cellmax.eyebrow}</p><h2 className="text-[clamp(1.95rem,5vw,4.25rem)] font-bold leading-[.92] tracking-[-.05em] text-[#234173]">{c.cellmax.title}</h2><p className="mt-6 text-base leading-7 text-[#64748B] md:text-lg">{c.cellmax.body}</p></div><p className="mt-10 rounded-xl border border-[#DCEAF7] bg-white p-5 text-sm font-semibold leading-6 text-[#234173]">{c.cellmax.qualifier}</p></div><div className="relative min-h-[560px] min-w-0 overflow-hidden rounded-2xl bg-[#234173]"><Picture alt="" avif={`${cellmax640Avif} 640w, ${cellmax1024Avif} 1024w, ${cellmax1536Avif} 1536w`} webp={`${cellmax640Webp} 640w, ${cellmax1024Webp} 1024w, ${cellmax1536Webp} 1536w`} fallback={cellmax1024Webp} className="absolute inset-0 h-full w-full object-cover"/><div className="absolute inset-0 bg-[#234173]/45"/><div className="absolute inset-x-4 bottom-4 grid gap-2 md:inset-x-6 md:bottom-6 md:grid-cols-3">{c.cellmax.points.map(([title, text]) => <article key={title} className="rounded-xl bg-white/95 p-4"><h3 className="font-bold text-[#234173]">{title}</h3><p className="mt-2 text-xs leading-5 text-[#64748B]">{text}</p></article>)}</div></div></div></Section>
 
-      <Section id="treatments" className="bg-[#234173]"><div className="mx-auto max-w-7xl"><Intro eyebrow={c.treatments.eyebrow} title={c.treatments.title} body={c.treatments.intro} light/><div className="mt-12 grid gap-4 lg:grid-cols-3">{c.treatments.items.map((item) => <article key={item.id} className="flex min-h-[430px] flex-col justify-between rounded-2xl bg-white p-6 md:p-8"><div><span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#DCEAF7] text-xs font-bold text-[#234173]">{item.num}</span><h3 className="mt-8 text-4xl font-bold tracking-[-.04em] text-[#234173]">{item.title}</h3><p className="mt-6 leading-7">{item.summary}</p><p className="mt-4 border-l-2 border-[#538AC3] pl-4 text-sm leading-6 text-[#64748B]">{item.assessment}</p></div><div className="mt-8 grid gap-2">{item.id === 'knee' && <a href={`/panduan-lutut/?lang=${language}&utm_source=website&utm_content=knee`} className="flex min-h-12 items-center justify-between rounded-full bg-[#234173] px-5 text-sm font-bold text-white hover:bg-[#19335c]">{language === 'ms' ? 'Panduan lutut percuma' : 'Free knee care guide (BM)'}<Arrow/></a>}{item.id === 'wound' && <a href={bioWoundPaths[language]} className="flex min-h-12 items-center justify-between rounded-full bg-[#234173] px-5 text-sm font-bold text-white" onClick={() => track('biowound_click', { placement: 'pathway', language })}>{c.treatments.learnWound}<Arrow/></a>}<a href={waHref(language, item.topic)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-between rounded-full bg-[#F7F9FC] px-5 text-sm font-bold text-[#234173]" onClick={() => { track('service_interest', { service: item.id, language }); track('whatsapp_click', { placement: 'pathway', service: item.id, language }); }}>{c.treatments.ask} {item.title}<Arrow/></a></div></article>)}</div></div></Section>
+      <Section id="treatments" className="bg-[#234173]"><div className="mx-auto max-w-7xl"><Intro eyebrow={c.treatments.eyebrow} title={c.treatments.title} body={c.treatments.intro} light/><div className="mt-12 grid gap-4 lg:grid-cols-3">{c.treatments.items.map((item) => <article key={item.id} className="flex min-h-[430px] flex-col justify-between rounded-2xl bg-white p-6 md:p-8"><div><span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#DCEAF7] text-xs font-bold text-[#234173]">{item.num}</span><h3 className="mt-8 text-4xl font-bold tracking-[-.04em] text-[#234173]">{item.title}</h3><p className="mt-6 leading-7">{item.summary}</p><p className="mt-4 border-l-2 border-[#538AC3] pl-4 text-sm leading-6 text-[#64748B]">{item.assessment}</p></div><div className="mt-8 grid gap-2">{item.id === 'knee' && <a href={`/panduan-lutut/?lang=${language}&utm_source=website&utm_content=knee`} className="flex min-h-12 items-center justify-between rounded-full bg-[#234173] px-5 text-sm font-bold text-white hover:bg-[#19335c]">{language === 'ms' ? 'Panduan lutut percuma' : 'Free knee care guide (BM)'}<Arrow/></a>}{item.id === 'wound' && <a href={bioWoundPaths[language]} className="flex min-h-12 items-center justify-between rounded-full bg-[#234173] px-5 text-sm font-bold text-white" onClick={() => track('biowound_click', { placement: 'pathway', language })}>{c.treatments.learnWound}<Arrow/></a>}<a href={waHref(language, item.topic)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-between rounded-full bg-[#F7F9FC] px-5 text-sm font-bold text-[#234173]" onClick={() => { track('service_interest', { language }); track('whatsapp_click', { placement: 'pathway', language }); }}>{c.treatments.ask} {item.title}<Arrow/></a></div></article>)}</div></div></Section>
 
       <Section id="why">
         <div className="mx-auto max-w-7xl">

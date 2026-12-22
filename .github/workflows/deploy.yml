@@ -75,7 +75,7 @@ jobs:
 
       - name: Build landing page
         env:
-          VITE_GA_MEASUREMENT_ID: G-ZB2785554Z
+          VITE_GTM_CONTAINER_ID: GTM-MSWRZJBB
         run: |
           npm ci --prefix portal/site
           npm run build --prefix portal/site
