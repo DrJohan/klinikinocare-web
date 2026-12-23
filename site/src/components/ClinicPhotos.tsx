@@ -67,7 +67,7 @@ export function ClinicPhoto({ name, locale, sizes }: { name: ClinicPhotoName; lo
         decoding="async"
         className="block aspect-[21/10] h-auto w-full bg-[#DCEAF7] object-cover object-top"
       />
-      <figcaption className="px-4 py-3 text-sm font-semibold leading-6">{caption}</figcaption>
+      <figcaption className="px-4 py-3 text-center text-sm font-semibold leading-6">{caption}</figcaption>
     </figure>
   );
 }

@@ -246,7 +246,7 @@ export default function BioWoundApp({ locale }: { locale: BioWoundLocale }) {
                     decoding="async"
                     className="block aspect-[8/5] w-full bg-[#DCEAF7] object-cover"
                   />
-                  <div className="p-5 sm:p-6">
+                  <div className="p-5 text-center sm:p-6">
                     <h3 className="text-2xl font-bold tracking-[-0.03em] text-[#234173]">{item.title}</h3>
                     <p className="mt-3 text-sm leading-6 text-[#64748B]">{item.body}</p>
                     {'credit' in item && (
@@ -261,7 +261,7 @@ export default function BioWoundApp({ locale }: { locale: BioWoundLocale }) {
                 </article>
               ))}
             </div>
-            <p className="mt-3 text-sm text-white/80">{c.who.imageNote}</p>
+            <p className="mt-3 text-center text-sm text-white/80">{c.who.imageNote}</p>
             <p className="mt-6 rounded-2xl border border-white/25 bg-white/10 p-5 text-sm font-semibold leading-6 text-white">{c.who.safety}</p>
           </div>
         </Section>
